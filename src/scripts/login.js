@@ -6,7 +6,7 @@ btn?.addEventListener('click', async () => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'twitch',
     options: {
-      redirectTo: `${window.location.origin}/config`
+      redirectTo: `https://jtwylde.github.io/twitch-checkin/config`
     }
   });
 
@@ -22,7 +22,7 @@ adminBtn?.addEventListener('click', async () => {
     provider: 'twitch',
     options: {
         scopes: "user:bot channel:bot",
-        redirectTo: `${window.location.origin}/config`
+        redirectTo: `https://jtwylde.github.io/twitch-checkin/config`
     }
   });
 
