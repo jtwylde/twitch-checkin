@@ -21,7 +21,6 @@ adminBtn?.addEventListener('click', async () => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'twitch',
     options: {
-        scopes: "user:bot channel:bot",
         redirectTo: `https://jtwylde.github.io/twitch-checkin/admin`
     }
   });
