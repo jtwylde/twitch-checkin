@@ -36,7 +36,15 @@
 			// play sound
 			audio.volume = 0.5;
 			audio.currentTime = 0;
-			audio.play();
+			audio.play().then(() => {
+				// Stop audio after 10 seconds
+				setTimeout(() => {
+					audio.pause();
+					audio.currentTime = 0;
+				}, 10000);
+			}).catch(error => {
+				console.log("Audio playback failed:", error);
+			});
 		}
 	}
 </script>
