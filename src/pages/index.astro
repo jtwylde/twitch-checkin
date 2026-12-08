@@ -1,15 +1,16 @@
 ---
-import Layout from "../layouts/Layout.astro";
+import CardLayout from "../layouts/CardLayout.astro";
 ---
 
-<Layout title="twitch check in">
+<CardLayout title="Dynamic Twitch Checkin">
 	<main>
 		<section class="card">
-			<h1>twitch check in</h1>
-			<button class="twitch-login">Sign in with Twitch</button>
+			<h1>Dynamic Twitch Checkin</h1>
+			<h3>Log in here to configure dynamic checkins for your channel</h3>
+			<button class=".twitch-login-admin">Sign in with Twitch</button>
 		</section>
 	</main>
-</Layout>
+</CardLayout>
 
 <script>
 	import "../scripts/login.js";

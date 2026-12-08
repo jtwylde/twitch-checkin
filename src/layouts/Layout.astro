@@ -4,6 +4,8 @@ interface Props {
 }
 
 const { title = "twitch check in" } = Astro.props;
+
+import '../styles/global.css';
 ---
 
 <!doctype html>
@@ -22,73 +24,10 @@ const { title = "twitch check in" } = Astro.props;
 </html>
 
 <style is:global>
-	:root {
-		--bg: #0b0f16;
-		--bg-elevated: #121826;
-		--border: #1f2937;
-		--text: #e5e7eb;
-		--text-muted: #9ca3af;
-		--accent: #7dd3fc;
-		--indigo: #6366f1;
-	}
-
 	html,
 	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-		background: var(--bg);
-		color: var(--text);
-		font-family:
-			Inter, Roboto, "Helvetica Neue", "Arial Nova", "Nimbus Sans", Arial,
-			sans-serif;
 	}
 	main {
-		height: 100%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 1rem;
 	}
 
-	.card {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 1rem;
-		padding: 2rem;
-		background: var(--bg-elevated);
-		border: 1px solid var(--border);
-		border-radius: 1rem;
-	}
-	h1 {
-		margin: 0;
-		font-size: 2rem;
-		font-weight: 500;
-		color: var(--accent);
-	}
-
-	p {
-		margin: 0;
-		color: var(--text-muted);
-		font-size: 0.5rem;
-	}
-
-
-	button {
-		font-family: inherit;
-		font-size: 1rem;
-		font-weight: 600;
-		padding: 10px 16px;
-		border: none;
-		border-radius: 1rem;
-		cursor: pointer;
-		background: var(--indigo);
-		transition: opacity 0.2s;
-		margin-top: 8px;
-	}
-
-	button:hover {
-		opacity: 0.9;
-	}
 </style>

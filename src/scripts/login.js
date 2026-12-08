@@ -22,7 +22,7 @@ adminBtn?.addEventListener('click', async () => {
     provider: 'twitch',
     options: {
         scopes: "user:bot channel:bot",
-        redirectTo: `https://jtwylde.github.io/twitch-checkin/config`
+        redirectTo: `https://jtwylde.github.io/twitch-checkin/admin`
     }
   });
 

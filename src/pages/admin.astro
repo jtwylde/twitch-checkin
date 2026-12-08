@@ -2,19 +2,78 @@
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout title="twitch check in — admin">
+<Layout title="Admin Portal">
+	<header>
+		<h1>Admin Portal</h1>
+	</header>
 	<main>
-		<section class="card">
-			<h1>twitch check in — admin</h1>
-			<button class="twitch-login-admin">
-				Sign in with Twitch (Admin)
-			</button>
+		<section id="onboarding">
+			<div class="onboarding-step">
+				<h3>Generate a permalink</h3>
+				<p>
+					Give your users this link and they can use it to
+					configure their checkin image/audio
+				</p>
+				<pre class="code-block"><code>https://jtwylde.github.io/twitch-checkin/signin</code></pre>
+			</div>
+			<div class="onboarding-step">
+				<h3>Configure Streamerbot</h3>
+				<p>
+					Streamerbot must be configured to point towards the correct
+					OBS browser source and your checkin link. Open Streamerbot,
+					click <b>Import</b>, and paste in the below snippet
+				</p>
+				<pre class="code-block"><code>U0JBRR+LCAAAAAAABACtVltv0zAUfkfiP1SVxtPc5n6ZNKExBOwFAUN7QRPy5ST1SOLgOGuraf8dO5cubVIY0vIQxec7Pv58rnl4/Wo2m+eg8Pxs9mAWelngHPRy/h0qNT/thLhWKyGN+E4kRJAdcA+y4qIwiL2wFtYOYFBRyUvVgUNL4ltdXNAOKeos67GcFzyv85udTQMa7LHRmDO8xxQ3Niot+dFKZj3UwJyZg5MI+6FNXERYSJAXJRgRx7cQwzFEzCMx+HZPrtn2u4a6cYCLXbCIFaDYcTzkWYG2QewIOdT33ThJcEDZ3k4oMMnAnKpkDXvIhmY1gw9S5J94pYTcaqUEZ9UxrS9QMF6kU1p9fN5v9Rens8sV0F+82GOSSlGXQ7e3/srWeFtp50+ZlbhgIt+FZYRTUdBaSijUFKokT1MdtmEsDuLRngJrLNkVO+Q2CFjkRL5rUQ8FMbGQ54cRwlqEmE/CgFmExkEy2qq2pXGKbTuHyNGgPLm86rPodog+nv7tIi1XL/b9JNA0bQI28hLioShxdIoEvp24FsZREBzl6rovx/VpcTsMS1WTi3GRTN2nolDA5y61rs1ixLsStaQ7nXdSrCuQI61aZgZeKVVWZ8vlnVpvMwaLlKtVTRZcLNWaK7pCtE3bZWt1+bbWxn5ydn5iPq7YyZu8Ss9P9Et/jw7RyVhAc7E2lazuQROv/jmSbnHIPIcQinQ8dJVDGCLi+QEC28UxDRwWJ+Fo6xp4ujKFoDvekfC60SFQYlM9DeFB03tm8HnBYGMOfH6K3uOsbWT25PVzvLnpNKbotP1gotYHvvPcgIVJQpDvQoI812cIExujGIBaXhwxxsZp9AzfacKjOn4R7znPKRoqsgyXFbCPpovuF1u3p9dvh8U/JtB/zxGSCVMa6cQg6Zt/1/RnX5thdYwdFXmuw9heoReugVTaPqhrkPddyx6DlxnX7t4HFc97/cFQfvoDcLxWAptSSAXMDLL+x6CrofGIb38bEM7KFV7Y+iqPfwAtE9UClggAAA==</code></pre>
+			</div>
 		</section>
 	</main>
 </Layout>
 
 <script>
-	import "../scripts/login.js";
+	// get user id
+
+	// do a select query for all users that are under that user id as their broadcaster
+
+	// create a list of all those users
 </script>
 
-<style></style>
+<style>
+	header {
+		padding: 1rem;
+		padding-left: 2rem;
+		border-bottom: 2px var(--border) solid;
+		box-shadow: 0px 2px 20px 2px var(--border);
+		background: var(--bg-elevated);
+		position: sticky;
+	}
+
+	pre.code-block {
+		background-color: #1e1e1e;
+		color: #f8f8f2;
+		line-height: 1.5;
+		tab-size: 2;
+		padding: 1rem;
+		border-radius: 8px;
+		max-width: 100%;
+		box-sizing: border-box;
+		white-space: pre-wrap;
+		word-break: break-all;
+	}
+
+	pre.code-block code {
+		font-family:
+			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+		font-size: 0.9rem;
+	}
+
+	.onboarding-step > p {
+		font-size: 1rem;
+	}
+
+	main {
+		padding: 1rem;
+		width: 100%;
+	}
+	body {
+	}
+</style>
