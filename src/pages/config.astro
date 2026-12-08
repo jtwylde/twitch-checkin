@@ -53,6 +53,7 @@ import Layout from '../layouts/Layout.astro';
 			user_id: user.id,
 			image_url: imageUrlInput.value,
 			audio_url: audioUrlInput.value,
+			twitch_id: user.user_metadata.provider_id
 		}, { onConflict: 'user_id' });
 
 		if (error) {
