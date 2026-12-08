@@ -13,7 +13,27 @@ import CardLayout from "../layouts/CardLayout.astro";
 </CardLayout>
 
 <script>
-	import "../scripts/login.js";
+	import { supabase } from "../lib/supabase";
+
+	const { data } = await supabase.auth.getUser();
+	const user = data.user;
+
+	if (user) return Astro.redirect('admin')
+
+	const btn = document.querySelector(".twitch-login-admin");
+
+	btn?.addEventListener("click", async () => {
+		const { error } = await supabase.auth.signInWithOAuth({
+			provider: "twitch",
+			options: {
+				redirectTo: `https://jtwylde.github.io/twitch-checkin/admin`,
+			},
+		});
+
+		if (error) {
+			console.error("Login failed:", error.message);
+		}
+	});
 </script>
 
 <style></style>

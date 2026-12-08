@@ -17,6 +17,16 @@ import Layout from "../layouts/Layout.astro";
 				<pre class="code-block"><code>https://jtwylde.github.io/twitch-checkin/signin</code></pre>
 			</div>
 			<div class="onboarding-step">
+				<h3>Configure OBS</h3>
+				<p>
+					OBS must be configured with a new Browser Source to house the checkin assets. The actual URL in the source is arbitrary, as it will be overwritten by Streamerbot.
+					Create a new Browser Source in OBS
+				</p>
+				<pre class="code-block"><code>U0JBRR+LCAAAAAAABACtVltv0zAUfkfiP1SVxtPc5n6ZNKExBOwFAUN7QRPy5ST1SOLgOGuraf8dO5cubVIY0vIQxec7Pv58rnl4/Wo2m+eg8Pxs9mAWelngHPRy/h0qNT/thLhWKyGN+E4kRJAdcA+y4qIwiL2wFtYOYFBRyUvVgUNL4ltdXNAOKeos67GcFzyv85udTQMa7LHRmDO8xxQ3Niot+dFKZj3UwJyZg5MI+6FNXERYSJAXJRgRx7cQwzFEzCMx+HZPrtn2u4a6cYCLXbCIFaDYcTzkWYG2QewIOdT33ThJcEDZ3k4oMMnAnKpkDXvIhmY1gw9S5J94pYTcaqUEZ9UxrS9QMF6kU1p9fN5v9Rens8sV0F+82GOSSlGXQ7e3/srWeFtp50+ZlbhgIt+FZYRTUdBaSijUFKokT1MdtmEsDuLRngJrLNkVO+Q2CFjkRL5rUQ8FMbGQ54cRwlqEmE/CgFmExkEy2qq2pXGKbTuHyNGgPLm86rPodog+nv7tIi1XL/b9JNA0bQI28hLioShxdIoEvp24FsZREBzl6rovx/VpcTsMS1WTi3GRTN2nolDA5y61rs1ixLsStaQ7nXdSrCuQI61aZgZeKVVWZ8vlnVpvMwaLlKtVTRZcLNWaK7pCtE3bZWt1+bbWxn5ydn5iPq7YyZu8Ss9P9Et/jw7RyVhAc7E2lazuQROv/jmSbnHIPIcQinQ8dJVDGCLi+QEC28UxDRwWJ+Fo6xp4ujKFoDvekfC60SFQYlM9DeFB03tm8HnBYGMOfH6K3uOsbWT25PVzvLnpNKbotP1gotYHvvPcgIVJQpDvQoI812cIExujGIBaXhwxxsZp9AzfacKjOn4R7znPKRoqsgyXFbCPpovuF1u3p9dvh8U/JtB/zxGSCVMa6cQg6Zt/1/RnX5thdYwdFXmuw9heoReugVTaPqhrkPddyx6DlxnX7t4HFc97/cFQfvoDcLxWAptSSAXMDLL+x6CrofGIb38bEM7KFV7Y+iqPfwAtE9UClggAAA==</code></pre>
+				<p>Once imported, inspect the triggers and subactions. Ensure that the trigger reward name matches your checkin reward name</p>
+				<p>Ensure that your subaction OBS edit matches a browser source you have in OBS</p>
+			</div>
+			<div class="onboarding-step">
 				<h3>Configure Streamerbot</h3>
 				<p>
 					Streamerbot must be configured to point towards the correct
