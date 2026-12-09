@@ -14,6 +14,8 @@
 <script>
 	import { supabase } from "../lib/supabase";
 
+	const DISPLAY_DURATION_MS = 10000; // TODO, load this from user?
+
 	const img = document.querySelector<HTMLImageElement>("#asset-image");
 	const audio = document.querySelector<HTMLAudioElement>("#asset-audio");
 
@@ -37,21 +39,37 @@
 			audio.src = data.audio_url;
 
 			// play sound
-			audio.volume = 0.5;
+			audio.volume = 0.5; // TODO can load this from user data
 			audio.currentTime = 0;
-			audio
-				.play()
-				.then(() => {
-					// Stop audio after 10 seconds
-					setTimeout(() => {
-						audio.pause();
-						audio.currentTime = 0;
-					}, 10000);
-				})
-				.catch((error) => {
-					console.log("Audio playback failed:", error);
-				});
+			audio.play().catch((error) => {
+				console.log("Audio playback failed:", error);
+			});
 		}
+
+		// fully process the image/audio
+		await new Promise((resolve) => setTimeout(resolve, DISPLAY_DURATION_MS));
+
+		if (audio) {
+			audio.pause();
+			audio.currentTime = 0;
+		}
+	};
+
+	type QueuedRedemption = { twitchId: string; broadcasterId: string };
+
+	const queue: QueuedRedemption[] = [];
+	let processing = false;
+
+	const processQueue = async () => {
+		if (processing) return;
+		processing = true;
+
+		while (queue.length > 0) {
+			const next = queue.shift()!;
+			await playAssets(next.twitchId, next.broadcasterId);
+		}
+
+		processing = false;
 	};
 
 	supabase
@@ -60,9 +78,11 @@
 			"postgres_changes",
 			{ event: "INSERT", schema: "public", table: "redemption_event" },
 			(payload) => {
-				const twitchId = payload.new.twitch_id;
-				const broadcasterId = payload.new.broadcaster_id;
-				playAssets(twitchId, broadcasterId);
+				queue.push({
+					twitchId: payload.new.twitch_id,
+					broadcasterId: payload.new.broadcaster_id,
+				});
+				processQueue();
 			},
 		)
 		.subscribe();
