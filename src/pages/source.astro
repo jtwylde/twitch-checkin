@@ -12,41 +12,60 @@
 </html>
 
 <script>
-	import { supabase } from '../lib/supabase';
+	import { supabase } from "../lib/supabase";
 
-	const img = document.querySelector<HTMLImageElement>('#asset-image');
-	const audio = document.querySelector<HTMLAudioElement>('#asset-audio');
-	const userId = new URLSearchParams(window.location.search).get('user_id');
-	
+	const img = document.querySelector<HTMLImageElement>("#asset-image");
+	const audio = document.querySelector<HTMLAudioElement>("#asset-audio");
 
-	if (userId) {
+	const playAssets = async (twitchId: string, broadcasterId: string) => {
 		const { data } = await supabase
-			.from('assets')
-			.select('image_url,audio_url')
-			.eq('twitch_id', userId)
+			.from("assets")
+			.select("image_url,audio_url")
+			.eq("twitch_id", broadcasterId) // TODO change broadcasterId back to twitchId
 			.maybeSingle();
 
 		if (data?.image_url && img) {
 			img.src = data.image_url;
+
+			// restart animation
+			img.style.animation = "none";
+			img.offsetHeight;
+			img.style.animation = "";
 		}
 
 		if (data?.audio_url && audio) {
-			audio.src = data.audio_url
+			audio.src = data.audio_url;
 
 			// play sound
 			audio.volume = 0.5;
 			audio.currentTime = 0;
-			audio.play().then(() => {
-				// Stop audio after 10 seconds
-				setTimeout(() => {
-					audio.pause();
-					audio.currentTime = 0;
-				}, 10000);
-			}).catch(error => {
-				console.log("Audio playback failed:", error);
-			});
+			audio
+				.play()
+				.then(() => {
+					// Stop audio after 10 seconds
+					setTimeout(() => {
+						audio.pause();
+						audio.currentTime = 0;
+					}, 10000);
+				})
+				.catch((error) => {
+					console.log("Audio playback failed:", error);
+				});
 		}
-	}
+	};
+
+	supabase
+		.channel("redemption_event")
+		.on(
+			"postgres_changes",
+			{ event: "INSERT", schema: "public", table: "redemption_event" },
+			(payload) => {
+				const twitchId = payload.new.twitch_id;
+				const broadcasterId = payload.new.broadcaster_id;
+				playAssets(twitchId, broadcasterId);
+			},
+		)
+		.subscribe();
 </script>
 
 <style>
@@ -66,17 +85,17 @@
 		animation: fadeInOut 10s ease-in-out forwards;
 	}
 	@keyframes fadeInOut {
-    0% {
-        opacity: 0;
-    }
-    10% {
-        opacity: 1;
-    }
-    90% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-    }
-}
+		0% {
+			opacity: 0;
+		}
+		10% {
+			opacity: 1;
+		}
+		90% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+		}
+	}
 </style>
