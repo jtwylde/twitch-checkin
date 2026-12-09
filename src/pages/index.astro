@@ -18,7 +18,7 @@ import CardLayout from "../layouts/CardLayout.astro";
 	const { data } = await supabase.auth.getUser();
 	const user = data.user;
 
-	if (user) Astro.redirect('admin')
+	// if (user) Astro.redirect('admin')
 
 	const btn = document.querySelector(".twitch-login-admin");
 
@@ -26,6 +26,7 @@ import CardLayout from "../layouts/CardLayout.astro";
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: "twitch",
 			options: {
+				scopes: 'channel:read:redemptions',
 				redirectTo: `https://jtwylde.github.io/twitch-checkin/admin`,
 			},
 		});
