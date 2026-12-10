@@ -1,5 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
 import { createSupabaseServerClient } from "../../lib/supabaseServer";
 
 export const prerender = false;
@@ -12,38 +13,40 @@ const { broadcaster } = Astro.params;
 if (!data.user) {
 	return Astro.redirect(`${broadcaster}/signin`);
 }
+const user = data.user;
 ---
 
 <div id="broadcaster-id" data-broadcaster-id={broadcaster} />
 
 <Layout title="twitch check in config">
+	<Header
+		title="Check-in Admin"
+		username={user.user_metadata.name}
+		avatar={user.user_metadata.avatar_url}
+	/>
 	<main>
-		<section class="card">
-			<h1>Settings</h1>
+		<form id="form" hidden>
+			<label for="image-url">Image URL</label>
+			<input
+				id="image-url"
+				name="image-url"
+				type="url"
+				placeholder="fantastic-image.com"
+				required
+			/>
 
-			<form id="form" hidden>
-				<label for="image-url">Image URL</label>
-				<input
-					id="image-url"
-					name="image-url"
-					type="url"
-					placeholder="fantastic-image.com"
-					required
-				/>
+			<label for="audio-url">Audio URL</label>
+			<input
+				id="audio-url"
+				name="audio-url"
+				type="url"
+				placeholder="great-audio.com"
+				required
+			/>
 
-				<label for="audio-url">Audio URL</label>
-				<input
-					id="audio-url"
-					name="audio-url"
-					type="url"
-					placeholder="great-audio.com"
-					required
-				/>
-
-				<button type="submit">Save</button>
-			</form>
-			<p id="status"></p>
-		</section>
+			<button type="submit">Save</button>
+		</form>
+		<p id="status"></p>
 	</main>
 </Layout>
 
@@ -93,7 +96,7 @@ if (!data.user) {
 				image_url: imageUrlInput.value,
 				audio_url: audioUrlInput.value,
 				twitch_id: user.user_metadata.provider_id,
-                broadcaster_id: broadcaster
+				broadcaster_id: broadcaster,
 			},
 			{ onConflict: "user_id,broadcaster_id" },
 		);
@@ -116,6 +119,10 @@ if (!data.user) {
 		min-width: 280px;
 	}
 
+	main {
+		padding: 1rem;
+		width: 100%;
+	}
 	#form label {
 		font-size: 13px;
 		color: var(--text-muted);
