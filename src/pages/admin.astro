@@ -1,6 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro"
+import Header from "../components/Header.astro";
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 
 export const prerender = false;
@@ -16,11 +16,14 @@ const user = data.user;
 
 const signupLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/signin`;
 const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source`;
-
 ---
 
 <Layout title="Admin Portal">
-    <Header title="Check-in Admin" username={user.user_metadata.name} avatar={user.user_metadata.avatar_url}/>
+	<Header
+		title="Check-in Admin"
+		username={user.user_metadata.name}
+		avatar={user.user_metadata.avatar_url}
+	/>
 	<main>
 		<section id="onboarding">
 			<div class="onboarding-step">
@@ -51,6 +54,7 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 				<p id="reward-status"></p>
 				<!-- TODO add a dropdown for rewards  -->
 			</div>
+			<button id="signout-btn">Signout</button>
 		</section>
 	</main>
 </Layout>
@@ -100,6 +104,20 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 
 	const { data: userData } = await supabase.auth.getUser();
 	const user = userData.user;
+
+	const signoutBtn = document.querySelector("#signout-btn");
+
+	signoutBtn?.addEventListener("click", async () => {
+        console.log("pressed")
+		const { error } = await supabase.auth.signOut();
+        
+        if (error) {
+            console.error('Sign out failed:', error);
+            return;
+        }
+
+        window.location.href = '/';
+	});
 
 	subscribeBtn?.addEventListener("click", async () => {
 		if (!user) {
