@@ -7,8 +7,10 @@ export const prerender = false;
 const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
 const { data } = await supabase.auth.getUser();
 
+const { broadcaster } = await Astro.params
+
 if (data.user) {
-	return Astro.redirect("/config");
+	return Astro.redirect(`${broadcaster}/config`);
 }
 ---
 

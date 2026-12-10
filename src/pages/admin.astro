@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro"
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 
 export const prerender = false;
@@ -19,13 +20,7 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 ---
 
 <Layout title="Admin Portal">
-	<header>
-		<h1>Check-in Admin</h1>
-		<div id="user-wrapper">
-			<h2 id="username">{user.user_metadata.name}</h2>
-			<img src={user.user_metadata.avatar_url} id="avatar">
-		</div>
-	</header>
+    <Header title="Check-in Admin" username={user.user_metadata.name} avatar={user.user_metadata.avatar_url}/>
 	<main>
 		<section id="onboarding">
 			<div class="onboarding-step">
@@ -128,30 +123,6 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 </script>
 
 <style>
-	header {
-		padding: 1rem;
-		border-bottom: 2px var(--border) solid;
-		box-shadow: 0px 2px 20px 2px var(--border);
-		background: var(--bg-elevated);
-		position: sticky;
-		display: flex;
-		flex-direction: row;
-		justify-content: space-between;
-		align-items: center;
-	}
-
-	#user-wrapper {
-		display: flex;
-		flex-direction: row;
-		gap: 0.5rem;
-	}
-
-	#avatar {
-		width: 2rem;
-		height: 2rem;
-		border-radius: 2rem;
-	}
-
 	pre.code-block {
 		background-color: #1e1e1e;
 		color: #f8f8f2;

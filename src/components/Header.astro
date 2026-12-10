@@ -1,0 +1,43 @@
+---
+interface Props {
+	title: string;
+	username: string;
+	avatar: string;
+}
+
+const { title, username, avatar } = Astro.props;
+---
+
+<header>
+	<h1>{title}</h1>
+	<div id="user-wrapper">
+		<h2 id="username">{username}</h2>
+		<img src={avatar} id="avatar" />
+	</div>
+</header>
+
+<style>
+	header {
+		padding: 1rem;
+		border-bottom: 2px var(--border) solid;
+		box-shadow: 0px 2px 20px 2px var(--border);
+		background: var(--bg-elevated);
+		position: sticky;
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	#user-wrapper {
+		display: flex;
+		flex-direction: row;
+		gap: 0.5rem;
+	}
+
+	#avatar {
+		width: 2rem;
+		height: 2rem;
+		border-radius: 2rem;
+	}
+</style>
