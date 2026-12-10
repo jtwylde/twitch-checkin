@@ -1,5 +1,15 @@
 ---
 import CardLayout from "../layouts/CardLayout.astro";
+import { createSupabaseServerClient } from "../lib/supabaseServer";
+
+export const prerender = false;
+
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const { data } = await supabase.auth.getUser();
+
+if (data.user) {
+	return Astro.redirect("/admin");
+}
 ---
 
 <CardLayout title="Dynamic Twitch Checkin">
@@ -13,12 +23,7 @@ import CardLayout from "../layouts/CardLayout.astro";
 </CardLayout>
 
 <script>
-	import { supabase } from "../lib/supabase";
-
-	const { data } = await supabase.auth.getUser();
-	const user = data.user;
-
-	// if (user) Astro.redirect('admin')
+	import { supabase } from "../lib/supabaseClient";
 
 	const btn = document.querySelector(".twitch-login-admin");
 
@@ -27,7 +32,7 @@ import CardLayout from "../layouts/CardLayout.astro";
 			provider: "twitch",
 			options: {
 				scopes: 'channel:read:redemptions',
-				redirectTo: `${window.location.origin}/admin`,
+				redirectTo: `${window.location.origin}/api/auth/callback?next=/admin`,
 			},
 		});
 

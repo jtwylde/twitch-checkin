@@ -1,11 +1,30 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { createSupabaseServerClient } from "../lib/supabaseServer";
+
+export const prerender = false;
+
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const { data } = await supabase.auth.getUser();
+
+if (!data.user) {
+	return Astro.redirect("/");
+}
+
+const user = data.user;
+
+const signupLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/signin`;
+const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source`;
+
 ---
 
 <Layout title="Admin Portal">
 	<header>
-		<h1>Check-in admin</h1>
-		<h2 id="username">username</h2>
+		<h1>Check-in Admin</h1>
+		<div id="user-wrapper">
+			<h2 id="username">{user.user_metadata.name}</h2>
+			<img src={user.user_metadata.avatar_url} id="avatar">
+		</div>
 	</header>
 	<main>
 		<section id="onboarding">
@@ -15,8 +34,7 @@ import Layout from "../layouts/Layout.astro";
 					Give your users this link and they can use it to configure
 					their checkin image/audio
 				</p>
-				<!-- TODO add an actual permalink here -->
-				<pre class="code-block"><code>https://jtwylde.github.io/twitch-checkin/signin</code></pre>
+				<pre class="code-block"><code>{signupLink}</code></pre>
 			</div>
 			<div class="onboarding-step">
 				<h3>Configure OBS</h3>
@@ -25,7 +43,7 @@ import Layout from "../layouts/Layout.astro";
 					the checkin assets. Set the URL to the below link. This is
 					unique for your user
 				</p>
-				<pre class="code-block"><code>https://jtwylde.github.io/twitch-checkin/source</code></pre>
+				<pre class="code-block"><code>{sourceLink}</code></pre>
 			</div>
 			<div class="onboarding-step">
 				<h3>Enable Twitch events</h3>
@@ -43,18 +61,13 @@ import Layout from "../layouts/Layout.astro";
 </Layout>
 
 <script>
-	import { supabase } from "../lib/supabase";
+	import { supabase } from "../lib/supabaseClient";
 	import { FunctionsHttpError } from "@supabase/supabase-js";
 
 	const rewardStatus = document.querySelector("#reward-status");
 
 	const { data: sessionData } = await supabase.auth.getSession();
-	// const user = await supabase.auth.getUser();
 	const twitchUserToken = sessionData.session?.provider_token;
-
-	if (!sessionData.session) {
-		// window.location.href = "https://jtwylde.github.io/twitch-checkin/";
-	}
 
 	if (twitchUserToken) {
 		const { error } = await supabase.functions.invoke("list-rewards", {
@@ -96,7 +109,6 @@ import Layout from "../layouts/Layout.astro";
 	const user = userData.user;
 
 	// usernameText!.textContent = user?.user_metadata.user_name;
-	console.log(user);
 
 	subscribeBtn?.addEventListener("click", async () => {
 		if (!user) {
@@ -130,6 +142,18 @@ import Layout from "../layouts/Layout.astro";
 		flex-direction: row;
 		justify-content: space-between;
 		align-items: center;
+	}
+
+	#user-wrapper {
+		display: flex;
+		flex-direction: row;
+		gap: 0.5rem;
+	}
+
+	#avatar {
+		width: 2rem;
+		height: 2rem;
+		border-radius: 2rem;
 	}
 
 	pre.code-block {

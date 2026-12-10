@@ -1,5 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { createSupabaseServerClient } from '../lib/supabaseServer';
+
+export const prerender = false;
+
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const { data } = await supabase.auth.getUser();
+
+if (!data.user) {
+	return Astro.redirect('/signin');
+}
 ---
 
 <Layout title="twitch check in config">
@@ -22,7 +32,7 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script>
-	import { supabase } from '../lib/supabase';
+	import { supabase } from '../lib/supabaseClient';
 
 	const form = document.querySelector<HTMLFormElement>('#form');
 	const imageUrlInput = document.querySelector<HTMLInputElement>('#image-url');
@@ -31,10 +41,6 @@ import Layout from '../layouts/Layout.astro';
 
 	const { data } = await supabase.auth.getUser();
 	const user = data.user;
-
-	if (!user) {
-		window.location.href = "https://jtwylde.github.io/twitch-checkin/signin";
-	}
 
 	// get existing data
 	if (user) {

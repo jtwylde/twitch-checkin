@@ -1,0 +1,46 @@
+---
+import CardLayout from "../../layouts/CardLayout.astro";
+import { createSupabaseServerClient } from "../../lib/supabaseServer";
+
+export const prerender = false;
+
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const { data } = await supabase.auth.getUser();
+
+const { broadcaster } = Astro.params
+
+if (data.user) {
+	return Astro.redirect(`/${broadcaster}/config`);
+}
+---
+
+<CardLayout title="Dynamic Twitch Checkin">
+	<main>
+		<section class="card">
+			<h1>Dynamic Twitch Checkin</h1>
+			<h3>Log in here to configure your checkin assets as a viewer</h3>
+			<button class="twitch-login">Sign in with Twitch</button>
+		</section>
+	</main>
+</CardLayout>
+
+<script>
+	import { supabase } from "../../lib/supabaseClient";
+
+	const btn = document.querySelector(".twitch-login");
+
+	btn?.addEventListener("click", async () => {
+		const { error } = await supabase.auth.signInWithOAuth({
+			provider: "twitch",
+			options: {
+				redirectTo: `${window.location.origin}/api/auth/callback?next=/config`,
+			},
+		});
+
+		if (error) {
+			console.error("Login failed: ", error.message);
+		}
+	});
+</script>
+
+<style></style>
