@@ -4,12 +4,13 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout title="Admin Portal">
 	<header>
-		<h1>Admin Portal</h1>
+		<h1>Check-in admin</h1>
+		<h2 id="username">username</h2>
 	</header>
 	<main>
 		<section id="onboarding">
 			<div class="onboarding-step">
-				<h3>Generate a permalink</h3>
+				<h3>Your signup link</h3>
 				<p>
 					Give your users this link and they can use it to configure
 					their checkin image/audio
@@ -21,11 +22,18 @@ import Layout from "../layouts/Layout.astro";
 				<h3>Configure OBS</h3>
 				<p>
 					OBS must be configured with a new Browser Source to house
-					the checkin assets. Set this to your source permalink:
+					the checkin assets. Set the URL to the below link. This is
+					unique for your user
 				</p>
+				<pre class="code-block"><code>https://jtwylde.github.io/twitch-checkin/source</code></pre>
 			</div>
 			<div class="onboarding-step">
 				<h3>Enable Twitch events</h3>
+				<p>
+					Link your checkin redeem here, and then enable the webhook.
+					This will allow redeem events for that reward to trigger the
+					alerts
+				</p>
 				<button id="subscribe-btn">Enable Twitch Events</button>
 				<p id="reward-status"></p>
 				<!-- TODO add a dropdown for rewards -->
@@ -41,22 +49,21 @@ import Layout from "../layouts/Layout.astro";
 	const rewardStatus = document.querySelector("#reward-status");
 
 	const { data: sessionData } = await supabase.auth.getSession();
+	// const user = await supabase.auth.getUser();
 	const twitchUserToken = sessionData.session?.provider_token;
 
 	if (!sessionData.session) {
-		window.location.href = "https://jtwylde.github.io/twitch-checkin/";
+		// window.location.href = "https://jtwylde.github.io/twitch-checkin/";
 	}
 
 	if (twitchUserToken) {
-		const { error } = await supabase.functions.invoke(
-			"list-rewards",
-			{
-				body: { twitch_user_token: twitchUserToken },
-			},
-		);
+		const { error } = await supabase.functions.invoke("list-rewards", {
+			body: { twitch_user_token: twitchUserToken },
+		});
 
 		if (error) {
-			let message = "failed to load channel rewards. this could be because you are not affiliate";
+			let message =
+				"failed to load channel rewards. this could be because you are not affiliate";
 
 			if (error instanceof FunctionsHttpError) {
 				try {
@@ -83,8 +90,13 @@ import Layout from "../layouts/Layout.astro";
 	const subscribeBtn =
 		document.querySelector<HTMLButtonElement>("#subscribe-btn");
 
+	const usernameText = document.querySelector("#username");
+
 	const { data: userData } = await supabase.auth.getUser();
 	const user = userData.user;
+
+	// usernameText!.textContent = user?.user_metadata.user_name;
+	console.log(user);
 
 	subscribeBtn?.addEventListener("click", async () => {
 		if (!user) {
@@ -110,11 +122,14 @@ import Layout from "../layouts/Layout.astro";
 <style>
 	header {
 		padding: 1rem;
-		padding-left: 2rem;
 		border-bottom: 2px var(--border) solid;
 		box-shadow: 0px 2px 20px 2px var(--border);
 		background: var(--bg-elevated);
 		position: sticky;
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
 	}
 
 	pre.code-block {
