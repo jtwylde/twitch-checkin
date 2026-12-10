@@ -26,7 +26,7 @@ import CardLayout from "../layouts/CardLayout.astro";
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: "twitch",
 			options: {
-				redirectTo: `https://jtwylde.github.io/twitch-checkin/config`,
+				redirectTo: `${window.location.origin}/config`,
 			},
 		});
 

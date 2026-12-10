@@ -1,5 +1,6 @@
 import node from '@astrojs/node'
 import { defineConfig } from 'astro/config'
+import netlify from '@astrojs/netlify';
 // export default defineConfig({
 //   output: 'server',
 //   adapter: node({
@@ -7,4 +8,6 @@ import { defineConfig } from 'astro/config'
 //   }),
 // })
 
-export default defineConfig()
+export default defineConfig({
+  adapter: netlify()
+});

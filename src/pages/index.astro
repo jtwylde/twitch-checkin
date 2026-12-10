@@ -27,7 +27,7 @@ import CardLayout from "../layouts/CardLayout.astro";
 			provider: "twitch",
 			options: {
 				scopes: 'channel:read:redemptions',
-				redirectTo: `https://jtwylde.github.io/twitch-checkin/admin`,
+				redirectTo: `${window.location.origin}/admin`,
 			},
 		});
 
