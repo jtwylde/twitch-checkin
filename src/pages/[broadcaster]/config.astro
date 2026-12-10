@@ -93,6 +93,7 @@ if (!data.user) {
 				image_url: imageUrlInput.value,
 				audio_url: audioUrlInput.value,
 				twitch_id: user.user_metadata.provider_id,
+                broadcaster_id: broadcaster
 			},
 			{ onConflict: "user_id" },
 		);
