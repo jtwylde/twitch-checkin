@@ -14,6 +14,8 @@ if (!data.user) {
 }
 ---
 
+<div id="broadcaster-id" data-broadcaster-id={broadcaster}/>
+
 <Layout title="twitch check in config">
 	<main>
 		<section class="card">
@@ -36,6 +38,10 @@ if (!data.user) {
 <script>
 	import { supabase } from '../../lib/supabaseClient';
 
+	const broadcaster = document
+		.querySelector("#broadcaster-id")
+		?.getAttribute("data-broadcaster-id");
+
 	const form = document.querySelector<HTMLFormElement>('#form');
 	const imageUrlInput = document.querySelector<HTMLInputElement>('#image-url');
 	const audioUrlInput = document.querySelector<HTMLInputElement>('#audio-url');
@@ -48,7 +54,7 @@ if (!data.user) {
 
 	// get existing data
 	if (user) {
-		const { data, error } = await supabase.from('assets').select();
+		const { data, error } = await supabase.from('assets').select().eq("user_id", user.id).eq("broadcaster_id", broadcaster);
 
 		if (error) {
 			status!.textContent = `Failed to get data: ${error.message}`;

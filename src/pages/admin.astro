@@ -103,12 +103,8 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 	const subscribeBtn =
 		document.querySelector<HTMLButtonElement>("#subscribe-btn");
 
-	const usernameText = document.querySelector("#username");
-
 	const { data: userData } = await supabase.auth.getUser();
 	const user = userData.user;
-
-	// usernameText!.textContent = user?.user_metadata.user_name;
 
 	subscribeBtn?.addEventListener("click", async () => {
 		if (!user) {
