@@ -1,20 +1,20 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import { createSupabaseServerClient } from '../../lib/supabaseServer';
+import Layout from "../../layouts/Layout.astro";
+import { createSupabaseServerClient } from "../../lib/supabaseServer";
 
 export const prerender = false;
 
 const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
 const { data } = await supabase.auth.getUser();
 
-const { broadcaster } = Astro.params
+const { broadcaster } = Astro.params;
 
 if (!data.user) {
 	return Astro.redirect(`${broadcaster}/signin`);
 }
 ---
 
-<div id="broadcaster-id" data-broadcaster-id={broadcaster}/>
+<div id="broadcaster-id" data-broadcaster-id={broadcaster} />
 
 <Layout title="twitch check in config">
 	<main>
@@ -23,10 +23,22 @@ if (!data.user) {
 
 			<form id="form" hidden>
 				<label for="image-url">Image URL</label>
-				<input id="image-url" name="image-url" type="url" placeholder="fantastic-image.com" required />
+				<input
+					id="image-url"
+					name="image-url"
+					type="url"
+					placeholder="fantastic-image.com"
+					required
+				/>
 
 				<label for="audio-url">Audio URL</label>
-				<input id="audio-url" name="audio-url" type="url" placeholder="great-audio.com" required />
+				<input
+					id="audio-url"
+					name="audio-url"
+					type="url"
+					placeholder="great-audio.com"
+					required
+				/>
 
 				<button type="submit">Save</button>
 			</form>
@@ -36,50 +48,59 @@ if (!data.user) {
 </Layout>
 
 <script>
-	import { supabase } from '../../lib/supabaseClient';
+	import { supabase } from "../../lib/supabaseClient";
 
 	const broadcaster = document
 		.querySelector("#broadcaster-id")
 		?.getAttribute("data-broadcaster-id");
 
-	const form = document.querySelector<HTMLFormElement>('#form');
-	const imageUrlInput = document.querySelector<HTMLInputElement>('#image-url');
-	const audioUrlInput = document.querySelector<HTMLInputElement>('#audio-url');
-	const status = document.querySelector('#status');
+	const form = document.querySelector<HTMLFormElement>("#form");
+	const imageUrlInput =
+		document.querySelector<HTMLInputElement>("#image-url");
+	const audioUrlInput =
+		document.querySelector<HTMLInputElement>("#audio-url");
+	const status = document.querySelector("#status");
 
 	const { data } = await supabase.auth.getUser();
 	const user = data.user;
 
-    // TODO use broadcaster here as well
+	// TODO use broadcaster here as well
 
 	// get existing data
 	if (user) {
-		const { data, error } = await supabase.from('assets').select().eq("user_id", user.id).eq("broadcaster_id", broadcaster);
+		const { data, error } = await supabase
+			.from("assets")
+			.select()
+			.eq("user_id", user.id)
+			.eq("broadcaster_id", broadcaster);
 
 		if (error) {
 			status!.textContent = `Failed to get data: ${error.message}`;
 		} else {
-			const resp = data[0]
-			imageUrlInput!.value = resp?.image_url ?? '';
-			audioUrlInput!.value = resp?.audio_url ?? '';
+			const resp = data[0];
+			imageUrlInput!.value = resp?.image_url ?? "";
+			audioUrlInput!.value = resp?.audio_url ?? "";
 		}
 	}
 
-	form?.addEventListener('submit', async (e) => {
+	form?.addEventListener("submit", async (e) => {
 		e.preventDefault();
 		if (!user || !imageUrlInput || !audioUrlInput) return;
 
-		const { error } = await supabase.from('assets').upsert({
-			user_id: user.id,
-			image_url: imageUrlInput.value,
-			audio_url: audioUrlInput.value,
-			twitch_id: user.user_metadata.provider_id
-		}, { onConflict: 'user_id' });
+		const { error } = await supabase.from("assets").upsert(
+			{
+				user_id: user.id,
+				image_url: imageUrlInput.value,
+				audio_url: audioUrlInput.value,
+				twitch_id: user.user_metadata.provider_id,
+			},
+			{ onConflict: "user_id" },
+		);
 
 		if (error) {
 			status!.textContent = `Failed to save: ${error.message}`;
 		} else {
-			status!.textContent = 'Saved.';
+			status!.textContent = "Saved.";
 		}
 	});
 </script>

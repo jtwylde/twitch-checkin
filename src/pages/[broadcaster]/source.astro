@@ -6,13 +6,14 @@ const { broadcaster } = Astro.params;
 
 <!doctype html>
 <html lang="en">
+	<div id="broadcaster-id" data-broadcaster-id={broadcaster} />
+
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
 		<title>twitch check in — source</title>
 	</head>
 	<body>
-		<div id="broadcaster-id" data-broadcaster-id={broadcaster} />
 		<img id="asset-image" alt="" />
 		<audio id="asset-audio" src="" />
 	</body>
