@@ -95,7 +95,7 @@ if (!data.user) {
 				twitch_id: user.user_metadata.provider_id,
                 broadcaster_id: broadcaster
 			},
-			{ onConflict: "user_id" },
+			{ onConflict: "user_id,broadcaster_id" },
 		);
 
 		if (error) {
