@@ -2,6 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/Header.astro";
 import { createSupabaseServerClient } from "../lib/supabaseServer";
+import Code from "../components/Code.astro";
+import Card from "../layouts/Card.astro";
+import Button from "../components/Button.astro";
 
 export const prerender = false;
 
@@ -20,41 +23,40 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 
 <Layout title="Admin Portal">
 	<Header
-		title="Check-in Admin"
+		title="check-in admin"
 		username={user.user_metadata.name}
 		avatar={user.user_metadata.avatar_url}
 	/>
-	<main>
-		<section id="onboarding">
-			<div class="onboarding-step">
-				<h3>Your signup link</h3>
+	<main class="max-w-2xl mx-auto p-4">
+		<section class="flex flex-col gap-3">
+			<h2 class="text-center">- setup -</h2>
+			
+			<Card class="rounded-b-none" title="Your signup link">
 				<p>
 					Give your users this link and they can use it to configure
 					their checkin image/audio
 				</p>
-				<pre class="code-block"><code>{signupLink}</code></pre>
-			</div>
-			<div class="onboarding-step">
-				<h3>Configure OBS</h3>
+                <Code content={signupLink}></Code>
+			</Card>
+			<Card class="rounded-none" title="Configure OBS">
 				<p>
 					OBS must be configured with a new Browser Source to house
 					the checkin assets. Set the URL to the below link. This is
 					unique for your user
 				</p>
-				<pre class="code-block"><code>{sourceLink}</code></pre>
-			</div>
-			<div class="onboarding-step">
-				<h3>Enable Twitch events</h3>
+				<Code content={sourceLink}></Code>
+			</Card>
+			<Card class="rounded-t-none" title="Configure Checkin Event">
 				<p>
 					Link your checkin redeem here, and then enable the webhook.
 					This will allow redeem events for that reward to trigger the
 					alerts
 				</p>
-				<button id="subscribe-btn">Enable Twitch Events</button>
-				<p id="reward-status"></p>
-				<!-- TODO add a dropdown for rewards  -->
-			</div>
-			<button id="signout-btn">Signout</button>
+				<button id="subscribe-btn" class="btn-primary self-start">Enable Twitch Events</button>
+			</Card>
+			<Button id="signout-btn">
+				Signout
+			</Button>
 		</section>
 	</main>
 </Layout>
@@ -139,35 +141,3 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 		console.log(data.results, null, 2);
 	});
 </script>
-
-<style>
-	pre.code-block {
-		background-color: #1e1e1e;
-		color: #f8f8f2;
-		line-height: 1.5;
-		tab-size: 2;
-		padding: 1rem;
-		border-radius: 8px;
-		max-width: 100%;
-		box-sizing: border-box;
-		white-space: pre-wrap;
-		word-break: break-all;
-	}
-
-	pre.code-block code {
-		font-family:
-			ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-		font-size: 0.9rem;
-	}
-
-	.onboarding-step > p {
-		font-size: 1rem;
-	}
-
-	main {
-		padding: 1rem;
-		width: 100%;
-	}
-	body {
-	}
-</style>

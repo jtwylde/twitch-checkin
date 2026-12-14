@@ -1,5 +1,8 @@
 ---
+import Button from "../components/Button.astro";
+import Card from "../layouts/Card.astro";
 import CardLayout from "../layouts/CardLayout.astro";
+import Layout from "../layouts/Layout.astro";
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 
 export const prerender = false;
@@ -12,26 +15,33 @@ if (data.user) {
 }
 ---
 
-<CardLayout title="Dynamic Twitch Checkin">
-	<main>
-		<section class="card">
-			<h1>Dynamic Twitch Checkin</h1>
-			<h3>Log in here to configure dynamic checkins for your channel</h3>
-			<button class="twitch-login-admin">Sign in with Twitch</button>
-		</section>
+<Layout title="Dynamic Twitch Checkin">
+	<main class="min-h-screen flex items-center justify-center p-4">
+		<Card class="items-center px-10">
+			<h1 class="font-bold">Dynamic Twitch Checkin</h1>
+			<p class="mb-8">
+				Log in here to configure dynamic checkins for your channel
+			</p>
+			<Button id="login" class="flex gap-2 items-center bg-vintage-lavender-400 hover:bg-vintage-lavender-700">
+				<i class="group-hover:text-vintage-lavender-200 text-vintage-lavender-800 fa-brands fa-twitch"></i>
+				<p class="group-hover:text-vintage-lavender-200 text-vintage-lavender-800">
+					Sign in with Twitch
+				</p>
+			</Button>
+		</Card>
 	</main>
-</CardLayout>
+</Layout>
 
 <script>
 	import { supabase } from "../lib/supabaseClient";
 
-	const btn = document.querySelector(".twitch-login-admin");
+	const btn = document.getElementById("login");
 
 	btn?.addEventListener("click", async () => {
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: "twitch",
 			options: {
-				scopes: 'channel:read:redemptions',
+				scopes: "channel:read:redemptions",
 				redirectTo: `${window.location.origin}/api/auth/callback?next=/admin`,
 			},
 		});
@@ -41,5 +51,3 @@ if (data.user) {
 		}
 	});
 </script>
-
-<style></style>

@@ -1,0 +1,11 @@
+---
+interface Props {
+	content: string;
+}
+
+const { content } = Astro.props;
+---
+
+<pre class="bg-pale-oak-400 rounded-s-none border-pale-oak-500 leading-relaxed my-2 p-2 rounded-xl max-w-full box-border whitespace-pre-wrap break-all">
+	<code class="font-mono text-sm">{content}</code>
+</pre>

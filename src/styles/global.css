@@ -1,70 +1,76 @@
-:root {
-	--bg: #0b0f16;
-	--bg-elevated: #121826;
-	--border: #1f2937;
-	--text: #e5e7eb;
-	--text-muted: #9ca3af;
-	--accent: #7dd3fc;
-	--indigo: #6366f1;
+@import "tailwindcss";
+
+@layer base {
+	* {
+		color: var(--color-ink-black-900);
+	}
+	h1 {
+		font-size: var(--text-4xl);
+	}
+	h2 {
+		font-size: var(--text-2xl);
+		font-weight: 400;
+	}
+	h3 {
+		font-size: var(--text-xl);
+		font-weight: 500;
+	}
 }
 
-* {
-	font-family:
-		Inter, Roboto, "Helvetica Neue", "Arial Nova", "Nimbus Sans", Arial,
-		sans-serif;
-	box-sizing: border-box;
+@theme {
+	--color-vintage-lavender-50: #f5f0f4;
+	--color-vintage-lavender-100: #ebe0ea;
+	--color-vintage-lavender-200: #d7c1d4;
+	--color-vintage-lavender-300: #c3a2bf;
+	--color-vintage-lavender-400: #ae84a9;
+	--color-vintage-lavender-500: #9a6594;
+	--color-vintage-lavender-600: #7b5176;
+	--color-vintage-lavender-700: #5d3c59;
+	--color-vintage-lavender-800: #3e283b;
+	--color-vintage-lavender-900: #1f141e;
+	--color-vintage-lavender-950: #160e15;
+
+	--color-wisteria-blue-50: #edf1f8;
+	--color-wisteria-blue-100: #dae2f1;
+	--color-wisteria-blue-200: #b6c5e2;
+	--color-wisteria-blue-300: #91a8d4;
+	--color-wisteria-blue-400: #6c8cc6;
+	--color-wisteria-blue-500: #476fb8;
+	--color-wisteria-blue-600: #395993;
+	--color-wisteria-blue-700: #2b426e;
+	--color-wisteria-blue-800: #1d2c49;
+	--color-wisteria-blue-900: #0e1625;
+	--color-wisteria-blue-950: #0a0f1a;
+
+	--color-ink-black-50: #edf0f8;
+	--color-ink-black-100: #dbe1f0;
+	--color-ink-black-200: #b6c3e2;
+	--color-ink-black-300: #92a5d3;
+	--color-ink-black-400: #6d87c5;
+	--color-ink-black-500: #496ab6;
+	--color-ink-black-600: #3a5492;
+	--color-ink-black-700: #2c3f6d;
+	--color-ink-black-800: #1d2a49;
+	--color-ink-black-900: #0f1524;
+	--color-ink-black-950: #0a0f1a;
+
+	--color-pale-oak-50: #f5f2f0;
+	--color-pale-oak-100: #eae5e1;
+	--color-pale-oak-200: #d6cbc2;
+	--color-pale-oak-300: #c1b2a4;
+	--color-pale-oak-400: #ac9886;
+	--color-pale-oak-500: #987e67;
+	--color-pale-oak-600: #796553;
+	--color-pale-oak-700: #5b4c3e;
+	--color-pale-oak-800: #3d3229;
+	--color-pale-oak-900: #1e1915;
+	--color-pale-oak-950: #15120e;
 }
 
-html,
-body {
-	margin: 0;
-	width: 100%;
-	height: 100%;
-	background: var(--bg);
-	color: var(--text);
-}
-
-.card {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 1rem;
-	padding: 2rem;
-	background: var(--bg-elevated);
-	border: 1px solid var(--border);
-	border-radius: 1rem;
-}
-h1 {
-	margin: 0;
-	font-size: 2rem;
-	font-weight: 500;
-	color: var(--accent);
-}
-h2 {
-	margin: 0;
-	font-size: 1.5rem;
-	font-weight: 300;
-}
-
-p {
-	margin: 0;
-	color: var(--text-muted);
-	font-size: 0.5rem;
-}
-
-button {
-	font-family: inherit;
-	font-size: 1rem;
-	font-weight: 600;
-	padding: 10px 16px;
-	border: none;
-	border-radius: 1rem;
-	cursor: pointer;
-	background: var(--indigo);
-	transition: opacity 0.2s;
-	margin-top: 8px;
-}
-
-button:hover {
-	opacity: 0.9;
+.background-dots {
+  background-image: radial-gradient(
+    rgba(0, 0, 100, 0.20) 1px,
+    transparent 1px
+  );
+  background-size: 30px 30px;
 }

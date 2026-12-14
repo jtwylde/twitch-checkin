@@ -5,7 +5,7 @@ interface Props {
 
 const { title = "twitch check in" } = Astro.props;
 
-import '../styles/global.css';
+import "../styles/global.css";
 ---
 
 <!doctype html>
@@ -18,16 +18,9 @@ import '../styles/global.css';
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 	</head>
-	<body>
+	<body class="background-dots min-h-screen bg-pale-oak-200">
 		<slot />
 	</body>
 </html>
 
-<style is:global>
-	html,
-	body {
-	}
-	main {
-	}
-
-</style>
+<script src="https://kit.fontawesome.com/db3c1af301.js" crossorigin="anonymous"></script>

@@ -1,0 +1,20 @@
+---
+import { twMerge } from "tailwind-merge";
+
+interface Props {
+	title?: string;
+	class?: string;
+}
+
+const { title, class: className } = Astro.props;
+
+const classes = twMerge(
+	"bg-pale-oak-300 border border-ink-black-800 rounded-xl p-3 shadow-xl flex flex-col",
+	className,
+);
+---
+
+<div class={classes}>
+	{title && <h3>{title}</h3>}
+	<slot />
+</div>

@@ -2,6 +2,8 @@
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
 import { createSupabaseServerClient } from "../../lib/supabaseServer";
+import Button from "../../components/Button.astro";
+import Card from "../../layouts/Card.astro";
 
 export const prerender = false;
 
@@ -20,33 +22,40 @@ const user = data.user;
 
 <Layout title="twitch check in config">
 	<Header
-		title="Config"
+		title="viewer config"
 		username={user.user_metadata.name}
 		avatar={user.user_metadata.avatar_url}
 	/>
-	<main>
-		<form id="form" hidden>
-			<label for="image-url">Image URL</label>
-			<input
-				id="image-url"
-				name="image-url"
-				type="url"
-				placeholder="fantastic-image.com"
-				required
-			/>
-
-			<label for="audio-url">Audio URL</label>
-			<input
-				id="audio-url"
-				name="audio-url"
-				type="url"
-				placeholder="great-audio.com"
-				required
-			/>
-
-			<button type="submit">Save</button>
-		</form>
-		<p id="status"></p>
+	<main class="max-w-2xl mx-auto p-4">
+		<section class="flex flex-col gap-3">
+			<h2 class="text-center">- configuration -</h2>
+			<Card>
+				<form id="form" class="flex flex-col gap-3">
+					<div class="w-full">
+						<input
+							id="image-url"
+							name="image-url"
+							type="url"
+							placeholder="Image URL"
+							required
+							class="input-field w-full bg-pale-oak-400 rounded-xl p-2 px-4" 
+						/>
+					</div>
+					<div class="w-full">
+						<input
+							id="audio-url"
+							name="audio-url"
+							type="url"
+							placeholder="Audio URL"
+							required
+							class="input-field w-full bg-pale-oak-400 rounded-xl p-2 px-4"
+						/>
+					</div>
+					<button class="rounded-xl border hover:bg-pale-oak-400 cursor-pointer" type="submit">Save</button>
+				</form>
+			</Card>
+			<Button id="signout-btn">Signout</Button>
+		</section>
 	</main>
 </Layout>
 
@@ -108,38 +117,3 @@ const user = data.user;
 		}
 	});
 </script>
-
-<style>
-	#form {
-		display: flex;
-		flex-direction: column;
-		align-items: stretch;
-		gap: 8px;
-		width: 100%;
-		min-width: 280px;
-	}
-
-	main {
-		padding: 1rem;
-		width: 100%;
-	}
-	#form label {
-		font-size: 13px;
-		color: var(--text-muted);
-	}
-
-	#form input {
-		font-family: inherit;
-		font-size: 15px;
-		color: var(--text);
-		background: var(--bg);
-		border: 1px solid var(--border);
-		border-radius: 4px;
-		padding: 10px 12px;
-	}
-
-	#form input:focus {
-		outline: none;
-		border-color: var(--accent);
-	}
-</style>

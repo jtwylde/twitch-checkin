@@ -1,0 +1,19 @@
+---
+import { twMerge } from "tailwind-merge";
+
+interface Props {
+	class?: string;
+    id?: string
+}
+
+const { class: className, id } = Astro.props;
+
+const classes = twMerge(
+	"group px-6 py-2 rounded-full bg-wisteria-blue-400 hover:bg-wisteria-blue-700 border border-wisteria-blue-800 shadow-xl hover:shadow-md cursor-pointer",
+	className,
+);
+---
+
+<button id={id} class={classes}>
+    <slot />
+</button>
