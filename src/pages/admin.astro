@@ -71,9 +71,11 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 	const twitchUserToken = sessionData.session?.provider_token;
 
 	if (twitchUserToken) {
-		const { error } = await supabase.functions.invoke("list-rewards", {
+		const { data, error } = await supabase.functions.invoke("list-rewards", {
 			body: { twitch_user_token: twitchUserToken },
 		});
+
+		console.log(data)
 
 		if (error) {
 			let message =
