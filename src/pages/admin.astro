@@ -5,7 +5,6 @@ import { createSupabaseServerClient } from "../lib/supabaseServer";
 import Code from "../components/Code.astro";
 import Card from "../layouts/Card.astro";
 import Button from "../components/Button.astro";
-import { FunctionsHttpError } from "@supabase/supabase-js";
 
 export const prerender = false;
 
@@ -57,36 +56,31 @@ const getTwitchRewards = async () => {
 	}
 };
 
-// const rewards = await getTwitchRewards()
+const rewards = await getTwitchRewards()
 
-const rewards = [
+const rewardsDebug = [
 	{
-		id: "085695ba-c522-49d6-aa22-94d5419d08a9",
-		title: "Metal pipe [AUDIO]",
+		id: "abc123",
+		title: "Option 1",
 	},
 	{
-		id: "0e2a2a51-4029-438d-9f80-019c0a456fb9",
-		title: "Reindeer Ears ",
+		id: "abc123",
+		title: "Option 2",
 	},
 	{
-		id: "0ed783bf-eaf1-476f-a43d-2c27989a1f71",
-		title: "Luibi [OUTFIT]",
+		id: "abc123",
+		title: "Option 3",
 	},
 	{
-		id: "23e28db2-6bf8-4c82-879b-ddaa0c3f134f",
-		title: "Fish",
+		id: "abc123",
+		title: "Option 4",
 	},
 	{
-		id: "2bca09b0-36ba-46d5-84c9-fd187eed9752",
-		title: "Request a song [SPOTIFY]",
-	},
-	{
-		id: "2c3cc0ba-8370-45bf-abd7-ad3aae78e7c1",
-		title: "Blondebi [HAIR ON/OFF]",
+		id: "abc123",
+		title: "Option 5",
 	},
 ];
 
-console.log(rewards);
 ---
 
 <Layout title="Admin Portal">
@@ -146,12 +140,9 @@ console.log(rewards);
 	const twitchUserToken = sessionData.session?.provider_token;
 
 	if (twitchUserToken) {
-		const { data, error } = await supabase.functions.invoke(
-			"list-rewards",
-			{
-				body: { twitch_user_token: twitchUserToken },
-			},
-		);
+		const { error } = await supabase.functions.invoke("list-rewards", {
+			body: { twitch_user_token: twitchUserToken },
+		});
 
 		if (error) {
 			let message =
@@ -172,13 +163,28 @@ console.log(rewards);
 		rewardSelect?.addEventListener("change", async (event: any) => {
 			const rewardId = event.target?.value;
 
-			const { data, error } = await supabase
+			const { error: updateError } = await supabase
 				.from("broadcaster")
 				.update({ reward_id: rewardId })
 				.eq("user_id", user?.id);
 
-			if (error) {
-				console.error(error);
+			if (updateError) {
+				console.error(updateError);
+				return;
+			}
+
+			const { error: subscribeError } = await supabase.functions.invoke(
+				"subscribe-events",
+				{
+					body: {
+						rewardId,
+					},
+				},
+			);
+
+			if (subscribeError) {
+				console.error(`Failed: ${subscribeError.message}`);
+				return;
 			}
 		});
 	}
@@ -201,25 +207,5 @@ console.log(rewards);
 		}
 
 		window.location.href = "/";
-	});
-
-	subscribeBtn?.addEventListener("click", async () => {
-		if (!user) {
-			return;
-		}
-
-		const { data, error } = await supabase.functions.invoke(
-			"subscribe-events",
-			{
-				body: { broadcaster_user_id: user.user_metadata.provider_id },
-			},
-		);
-
-		if (error) {
-			console.log(`Failed: ${error.message}`);
-			return;
-		}
-
-		console.log(data.results, null, 2);
 	});
 </script>
