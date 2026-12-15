@@ -38,7 +38,7 @@ if (data.user) {
 	const btn = document.getElementById("login");
 
 	btn?.addEventListener("click", async () => {
-		const { error } = await supabase.auth.signInWithOAuth({
+		const { data, error } = await supabase.auth.signInWithOAuth({
 			provider: "twitch",
 			options: {
 				scopes: "channel:read:redemptions",
@@ -48,6 +48,7 @@ if (data.user) {
 
 		if (error) {
 			console.error("Login failed:", error.message);
+			return;
 		}
 	});
 </script>

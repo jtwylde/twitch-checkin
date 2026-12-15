@@ -5,6 +5,7 @@ import { createSupabaseServerClient } from "../lib/supabaseServer";
 import Code from "../components/Code.astro";
 import Card from "../layouts/Card.astro";
 import Button from "../components/Button.astro";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 
 export const prerender = false;
 
@@ -16,9 +17,76 @@ if (!data.user) {
 }
 
 const user = data.user;
+const twitch_id = user.user_metadata.provider_id;
 
-const signupLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/signin`;
-const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source`;
+if (user) {
+	console.log(user.id);
+	const { data, error } = await supabase
+		.from("broadcaster")
+		.upsert({ user_id: user.id, twitch_id }, { onConflict: "user_id" });
+
+	if (error) {
+		console.error(error);
+	}
+}
+
+const signupLink = `${Astro.url.origin}/${twitch_id}/signin`;
+const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
+
+const getTwitchRewards = async () => {
+	const { data: sessionData } = await supabase.auth.getSession();
+	const twitchUserToken = sessionData.session?.provider_token;
+
+	if (twitchUserToken) {
+		const { data, error } = await supabase.functions.invoke(
+			"list-rewards",
+			{
+				body: { twitch_user_token: twitchUserToken },
+			},
+		);
+
+		if (error) {
+			const message =
+				"failed to load channel rewards. this could be because you are not affiliate";
+			// TODO add frontend erro
+			console.log(error);
+			return;
+		}
+
+		return data.rewards;
+	}
+};
+
+// const rewards = await getTwitchRewards()
+
+const rewards = [
+	{
+		id: "085695ba-c522-49d6-aa22-94d5419d08a9",
+		title: "Metal pipe [AUDIO]",
+	},
+	{
+		id: "0e2a2a51-4029-438d-9f80-019c0a456fb9",
+		title: "Reindeer Ears ",
+	},
+	{
+		id: "0ed783bf-eaf1-476f-a43d-2c27989a1f71",
+		title: "Luibi [OUTFIT]",
+	},
+	{
+		id: "23e28db2-6bf8-4c82-879b-ddaa0c3f134f",
+		title: "Fish",
+	},
+	{
+		id: "2bca09b0-36ba-46d5-84c9-fd187eed9752",
+		title: "Request a song [SPOTIFY]",
+	},
+	{
+		id: "2c3cc0ba-8370-45bf-abd7-ad3aae78e7c1",
+		title: "Blondebi [HAIR ON/OFF]",
+	},
+];
+
+console.log(rewards);
 ---
 
 <Layout title="Admin Portal">
@@ -30,13 +98,13 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 	<main class="max-w-2xl mx-auto p-4">
 		<section class="flex flex-col gap-3">
 			<h2 class="text-center">- setup -</h2>
-			
+
 			<Card class="rounded-b-none" title="Your signup link">
 				<p>
 					Give your users this link and they can use it to configure
 					their checkin image/audio
 				</p>
-                <Code content={signupLink}></Code>
+				<Code content={signupLink} />
 			</Card>
 			<Card class="rounded-none" title="Configure OBS">
 				<p>
@@ -44,19 +112,24 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 					the checkin assets. Set the URL to the below link. This is
 					unique for your user
 				</p>
-				<Code content={sourceLink}></Code>
+				<Code content={sourceLink} />
 			</Card>
 			<Card class="rounded-t-none" title="Configure Checkin Event">
 				<p>
-					Link your checkin redeem here, and then enable the webhook.
-					This will allow redeem events for that reward to trigger the
-					alerts
+					Select your daily checkin redeem from the list below. This
+					will enable the alerts for that redeem
 				</p>
-				<button id="subscribe-btn" class="btn-primary self-start">Enable Twitch Events</button>
+				<select id="reward-select" class="py-5 my-3">
+					<option value="" disabled selected>
+						Select an item...
+					</option>
+					{rewards &&
+						rewards.map((reward: any) => (
+							<option value={reward.id}>{reward.title}</option>
+						))}
+				</select>
 			</Card>
-			<Button id="signout-btn">
-				Signout
-			</Button>
+			<Button id="signout-btn">Signout</Button>
 		</section>
 	</main>
 </Layout>
@@ -67,15 +140,18 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 
 	const rewardStatus = document.querySelector("#reward-status");
 
+	const rewardSelect = document.getElementById("reward-select");
+
 	const { data: sessionData } = await supabase.auth.getSession();
 	const twitchUserToken = sessionData.session?.provider_token;
 
 	if (twitchUserToken) {
-		const { data, error } = await supabase.functions.invoke("list-rewards", {
-			body: { twitch_user_token: twitchUserToken },
-		});
-
-		console.log(data)
+		const { data, error } = await supabase.functions.invoke(
+			"list-rewards",
+			{
+				body: { twitch_user_token: twitchUserToken },
+			},
+		);
 
 		if (error) {
 			let message =
@@ -93,14 +169,18 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 			if (rewardStatus) rewardStatus.textContent = message;
 		}
 
-		// if (!error && rewardSelect) {
-		// 	for (const reward of data.rewards) {
-		// 		const option = document.createElement("option");
-		// 		option.value = reward.id;
-		// 		option.textContent = reward.title;
-		// 		rewardSelect.appendChild(option);
-		// 	}
-		// }
+		rewardSelect?.addEventListener("change", async (event: any) => {
+			const rewardId = event.target?.value;
+
+			const { data, error } = await supabase
+				.from("broadcaster")
+				.update({ reward_id: rewardId })
+				.eq("user_id", user?.id);
+
+			if (error) {
+				console.error(error);
+			}
+		});
 	}
 
 	const subscribeBtn =
@@ -112,15 +192,15 @@ const sourceLink = `${Astro.url.origin}/${user.user_metadata.provider_id}/source
 	const signoutBtn = document.querySelector("#signout-btn");
 
 	signoutBtn?.addEventListener("click", async () => {
-        console.log("pressed")
+		console.log("pressed");
 		const { error } = await supabase.auth.signOut();
-        
-        if (error) {
-            console.error('Sign out failed:', error);
-            return;
-        }
 
-        window.location.href = '/';
+		if (error) {
+			console.error("Sign out failed:", error);
+			return;
+		}
+
+		window.location.href = "/";
 	});
 
 	subscribeBtn?.addEventListener("click", async () => {
