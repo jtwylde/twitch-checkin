@@ -1,4 +1,4 @@
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
 const EVENTSUB_SECRET = Deno.env.get("TWITCH_EVENTSUB_SECRET");
 const MESSAGE_ID_HEADER = "Twitch-Eventsub-Message-Id";
