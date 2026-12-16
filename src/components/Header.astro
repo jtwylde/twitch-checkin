@@ -1,17 +1,54 @@
 ---
 interface Props {
-	title: string;
 	username: string;
 	avatar: string;
 }
 
-const { title, username, avatar } = Astro.props;
+const { username, avatar } = Astro.props;
+
+const currentPath = Astro.url.pathname;
 ---
 
-<header class="flex justify-between items-center px-5 py-3" >
-	<h1 class="text-ink-black-800">{title}</h1>
+<header class="flex justify-between items-center px-5 py-3">
+	<div class="flex items-center gap-15">
+		<h1 class="text-ink-black-800">custom-checkins</h1>
+		<div class="flex items-center gap-1">
+			<button
+				onclick="window.location.href='/admin'"
+				class={`btn btn-secondary btn-ghost`}
+			>
+				<h2 class="text-secondary-content">[ streamer config ]</h2>
+			</button>
+			<button
+				onclick="window.location.href='/viewer'"
+				class={`btn btn-secondary btn-ghost`}
+			>
+				<h2 class="text-secondary-content">[ viewer config ]</h2>
+			</button>
+		</div>
+	</div>
 	<div class="flex items-center gap-2">
+		<button id="signout-btn" class="btn btn-link pe-2">
+			<h4>sign out</h4>
+		</button>
 		<h3 class="text-ink-black-800 pe-2">{username}</h3>
 		<img src={avatar} class="rounded-full size-10 ring-2 ring-white" />
 	</div>
 </header>
+
+<script>
+	import { supabase } from "../lib/supabaseClient";
+
+	const signoutBtn = document.getElementById("signout-btn");
+
+	signoutBtn?.addEventListener("click", async () => {
+		const { error } = await supabase.auth.signOut();
+
+		if (error) {
+			console.error("Sign out failed:", error);
+			return;
+		}
+
+		window.location.href = "/login";
+	});
+</script>

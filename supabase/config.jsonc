@@ -195,6 +195,8 @@
       "https://develop--twitch-checkin.netlify.app",
       "https://twitch-checkin.netlify.app",
       "http://localhost:4321/api/auth/callback?next=/admin",
+      "http://localhost:4321/api/auth/callback?next=/viewer",
+      "http://localhost:4321/api/auth/callback?next=/viewer?broadcaster=*",
       "http://localhost:4321/api/auth/callback?next=/config",
       "https://develop--twitck-checkin.netlify.app/api/auth/callback?next=/admin",
       "https://develop--twitck-checkin.netlify.app/api/auth/callback?next=/config",

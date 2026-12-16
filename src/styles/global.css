@@ -1,5 +1,7 @@
 @import "tailwindcss";
-
+@plugin "daisyui" {
+   themes: light --default, dark --prefersdark, autumn;
+ }
 @layer base {
 	* {
 		color: var(--color-ink-black-900);
@@ -16,7 +18,20 @@
 		font-weight: 500;
 	}
 }
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
+.animate-slide-down {
+  animation: slide-down 250ms ease-out;
+}
 @theme {
 	--color-vintage-lavender-50: #f5f0f4;
 	--color-vintage-lavender-100: #ebe0ea;

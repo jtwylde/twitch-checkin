@@ -6,6 +6,6 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<pre class="bg-pale-oak-400 rounded-s-none border-pale-oak-500 leading-relaxed my-2 p-2 rounded-xl max-w-full box-border whitespace-pre-wrap break-all">
-	<code class="font-mono text-sm">{content}</code>
-</pre>
+<div class="before:hidden mockup-code w-full bg-base-200">
+	<pre class="text-base-content" data-prefix=">"><code class="text-base-content">{content}</code></pre>
+</div>
