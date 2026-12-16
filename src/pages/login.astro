@@ -1,0 +1,65 @@
+---
+import Button from "../components/Button.astro";
+import Card from "../layouts/Card.astro";
+import Layout from "../layouts/Layout.astro";
+import { createSupabaseServerClient } from "../lib/supabaseServer";
+
+export const prerender = false;
+
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const { data } = await supabase.auth.getUser();
+
+// if (data.user) {
+// 	return Astro.redirect("/admin");
+// }
+---
+
+<Layout title="Custom Checkins">
+	<main class="min-h-screen flex items-center justify-center p-4">
+		<Card class="items-center px-10">
+			<h1 class="font-bold">Custom Checkins</h1>
+			<p class="mb-8">
+				Custom Checkins is a webapp for allowing users to configure
+				their own image/audio for a redeem (usually daily checkins){" "}
+				<br />
+				<br />
+				Log in to configure custom checkin alerts as a viewer
+			</p>
+			<fieldset>
+
+				<input class="border-none" type="radio" name="test" id="1">
+				<input type="radio" name="test" id="2">
+			</fieldset>
+			<Button
+				id="login"
+				class="flex gap-2 items-center bg-vintage-lavender-400 hover:bg-vintage-lavender-700"
+			>
+				<i class="group-hover:text-vintage-lavender-200 text-vintage-lavender-800 fa-brands fa-twitch"></i>
+				<p class="group-hover:text-vintage-lavender-200 text-vintage-lavender-800">
+					Sign in with Twitch
+				</p>
+			</Button>
+		</Card>
+	</main>
+</Layout>
+
+<script>
+	import { supabase } from "../lib/supabaseClient";
+
+	const btn = document.getElementById("login");
+
+	btn?.addEventListener("click", async () => {
+		const { data, error } = await supabase.auth.signInWithOAuth({
+			provider: "twitch",
+			options: {
+				scopes: "channel:read:redemptions",
+				redirectTo: `${window.location.origin}/api/auth/callback?next=/admin`,
+			},
+		});
+
+		if (error) {
+			console.error("Login failed:", error.message);
+			return;
+		}
+	});
+</script>
