@@ -123,7 +123,7 @@ const selectViewer = Boolean(isViewer || broadcaster);
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: "twitch",
 			options: {
-				scopes: "channel:read:redemptions",
+				scopes: "channel:read:redemptions user:read:follows",
 				redirectTo: `${baseUrl}/admin`,
 			},
 		});
@@ -143,6 +143,7 @@ const selectViewer = Boolean(isViewer || broadcaster);
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: "twitch",
 			options: {
+				scopes: "user:read:follows",
 				redirectTo: `${url}`,
 			},
 		});

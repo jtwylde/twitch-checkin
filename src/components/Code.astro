@@ -4,8 +4,20 @@ interface Props {
 }
 
 const { content } = Astro.props;
+const uuid = crypto.randomUUID();
 ---
 
 <div class="before:hidden mockup-code w-full bg-base-200">
-	<pre class="text-base-content" data-prefix=">"><code class="text-base-content">{content}</code></pre>
+	<!-- <button
+		class="btn btn-sm btn-ghost absolute top-4 right-2"
+		onclick="navigator.clipboard.writeText(this.closest('.mockup-code').querySelector('code').innerText)"
+	>
+		<i class="fa-regular fa-copy"></i>
+	</button> -->
+
+	<pre
+		id=`code-${uuid}`
+		class="text-base-content"
+		data-prefix=">"
+	><code class="text-base-content">{content}</code></pre>
 </div>

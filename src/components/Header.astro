@@ -9,30 +9,37 @@ const { username, avatar } = Astro.props;
 const currentPath = Astro.url.pathname;
 ---
 
-<header class="flex justify-between items-center px-5 py-3">
+<header class="flex justify-between items-center px-5 pb-3 pt-1">
 	<div class="flex items-center gap-15">
 		<h1 class="text-ink-black-800">custom-checkins</h1>
 		<div class="flex items-center gap-1">
 			<button
 				onclick="window.location.href='/admin'"
-				class={`btn btn-secondary btn-ghost`}
+				class={`btn btn-base-200 btn-ghost`}
 			>
-				<h2 class="text-secondary-content">[ streamer config ]</h2>
+				<h2 class="text-base-200-content">[ streamer config ]</h2>
 			</button>
 			<button
 				onclick="window.location.href='/viewer'"
-				class={`btn btn-secondary btn-ghost`}
+				class={`btn btn-base-200 btn-ghost`}
 			>
-				<h2 class="text-secondary-content">[ viewer config ]</h2>
+				<h2 class="text-base-200-content">[ viewer config ]</h2>
 			</button>
 		</div>
 	</div>
-	<div class="flex items-center gap-2">
-		<button id="signout-btn" class="btn btn-link pe-2">
-			<h4>sign out</h4>
-		</button>
-		<h3 class="text-ink-black-800 pe-2">{username}</h3>
-		<img src={avatar} class="rounded-full size-10 ring-2 ring-white" />
+	<div class="dropdown dropdown-end">
+		<div tabindex="0" role="button" class="flex items-center gap-2  hover:bg-base-200 cursor-pointer py-2 px-4 rounded-xl">
+			<p class="text-ink-black-800 pe-2">{username}</p>
+			<img src={avatar} class="rounded-full size-8 ring-2 ring-white" />
+		</div>
+		<ul
+			tabindex="-1"
+			class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm"
+		>
+			<li>
+				<a id="signout-btn" class="btn btn-error btn-soft">sign out</a>
+			</li>
+		</ul>
 	</div>
 </header>
 
