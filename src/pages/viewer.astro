@@ -1,8 +1,7 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 import Card from "../layouts/Card.astro";
+import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
 
 export const prerender = false;
 
@@ -23,93 +22,80 @@ const user = data.user;
 const { data: sessionData } = await supabase.auth.getSession();
 const twitchUserToken = sessionData.session?.provider_token;
 
-const { data: channels, error } = await supabase.functions.invoke(
-	"get-available-channels",
-	{
-		body: { twitch_user_token: twitchUserToken },
-	},
-);
+// const { data: channels, error } = await supabase.functions.invoke(
+// 	"get-available-channels",
+// 	{
+// 		body: { twitch_user_token: twitchUserToken },
+// 	},
+// );
 
+const username = user.user_metadata.name;
+const avatar = user.user_metadata.avatar_url;
+
+const channels = [
+	{ username: "iubi", twitch_id: "111" },
+	{ username: "jofbob", twitch_id: "123" },
+	{ username: "chilli", twitch_id: "789" },
+];
 ---
 
 <div id="broadcaster-id" data-broadcaster-id={broadcaster} />
 
-<Layout title="viewer configuration">
-	<Header
-		username={user.user_metadata.name}
-		avatar={user.user_metadata.avatar_url}
-	/>
-	<main class="max-w-2xl mx-auto p-4">
-        <div class="flex gap-10">
-
-            <Card title="followed streamers">
-                <ul id="streamer-list" class="list">
-                    {channels ?
-                        channels.map((c: { twitch_id: string; username: string; }) => (
-                            <li
-                                data-id={c.twitch_id}
-                                class="group list-row flex justify-between items-center hover:bg-primary cursor-pointer"
-                            >
-                                <h4 class="group-hover:text-primary-content">
-                                    {c.username}
-                                </h4>
-                                <i class="group-hover:text-primary-content fa-solid fa-chevron-right"></i>
-                            </li>
-                        )) : <p>looks like no streamers you follow have registered with custom-checkins</p>}
-                </ul>
-            </Card>
-            <Card hidden title="config" class="config-card">
-                <form id="form" class="flex flex-col gap-3">
-                    <input
-                        id="image-url"
-                        class="input w-full"
-                        type="text"
-                        placeholder="Image URL"
-                    />
-                    <input
-                        id="audio-url"
-                        class="input w-full"
-                        type="text"
-                        placeholder="Audio URL"
-                    />
-                    <button type="submit" class="btn btn-primary">
-                        Save
-                    </button>
-                </form>
-            </Card>
-        </div>
-		<!-- <div class="card">
-
-            <ul class="list card-body">
-                <li class="list-row">
-                    <h1>hi</h1>
-                </li>
-            </ul>
-        </div> -->
-		<!-- <section class="flex flex-col gap-3">
-			<h2 class="text-center">- configuration -</h2>
-			<Card>
-				<form id="form" class="flex flex-col gap-3">
-					<input
-						id="image-url"
-						class="input w-full"
-						type="text"
-						placeholder="Image URL"
-					/>
-					<input
-						id="audio-url"
-						class="input w-full"
-						type="text"
-						placeholder="Audio URL"
-					/>
-					<button type="submit" class="btn btn-primary">
-						Save
-					</button>
-				</form>
-			</Card>
-		</section> -->
-	</main>
-</Layout>
+<AuthenticatedLayout title="viewer configuration" {username} {avatar}>
+	<div class="grid grid-cols-5 gap-2">
+		<ul
+			id="streamer-list"
+			class="list bg-base-100 rounded-box shadow-md col-span-2 rounded-e-none"
+		>
+			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
+				- followed streamers -
+			</li>
+			{channels ? (
+				channels.map((c: { twitch_id: string; username: string }) => (
+					<li
+						data-id={c.twitch_id}
+						data-username={c.username}
+						class="group list-row flex justify-between items-center hover:bg-primary cursor-pointer rounded-e-none"
+					>
+						<h4 class="group-hover:text-primary-content">
+							{c.username}
+						</h4>
+						<i class="group-hover:text-primary-content fa-solid fa-chevron-right"></i>
+					</li>
+				))
+			) : (
+				<p>
+					looks like no streamers you follow have registered with
+					custom-checkins
+				</p>
+			)}
+		</ul>
+		<div
+			class="card config-card col-span-3 bg-base-100 shadow-md rounded-s-none invisible h-min"
+		>
+			<p class="p-4 pb-2 text-xs opacity-60 tracking-wide">
+				- config for <span></span> -
+			</p>
+			<form id="form" class="flex flex-col gap-3 p-4">
+				<input
+					id="image-url"
+					class="input w-full"
+					type="text"
+					placeholder="Image URL"
+				/>
+				<input
+					id="audio-url"
+					class="input w-full"
+					type="text"
+					placeholder="Audio URL"
+				/>
+				<button type="submit" class="btn btn-primary">
+					Save
+				</button>
+			</form>
+		</div>
+	</div>
+</AuthenticatedLayout>
 
 <script>
 	import { supabase } from "../lib/supabaseClient";
@@ -125,35 +111,63 @@ const { data: channels, error } = await supabase.functions.invoke(
 		document.querySelector<HTMLInputElement>("#audio-url");
 	const status = document.querySelector("#status");
 
+	const configCard = document.querySelector(".config-card");
+	const configCardTitle = configCard?.querySelector("p>span");
+
 	const { data } = await supabase.auth.getUser();
 	const user = data.user;
 
-	// TODO use broadcaster here as well
+	const load = async () => {
+		const map = new Map();
+		if (user) {
+			const { data, error } = await supabase
+				.from("assets")
+				.select()
+				.eq("user_id", user.id);
+			if (error) {
+				console.error(error);
+			}
 
-    const getData = async (broadcaster_id: string) => {
-        if (user) {
-            const { data, error } = await supabase
-                .from("assets")
-                .select()
-                .eq("user_id", user.id)
-                .eq("broadcaster_id", broadcaster_id);
-                if (error) {
-                    status!.textContent = `Failed to get data: ${error.message}`;
-                } else {
-                    const resp = data[0];
-                    imageUrlInput!.value = resp?.image_url ?? "";
-                    audioUrlInput!.value = resp?.audio_url ?? "";
-                }
-            }
-    }
+			if (data) {
+				for (const row of data) {
+					const obj = { img: row.image_url, audio: row.audio_url };
+					map.set(row.broadcaster_id, obj);
+				}
+			}
+		}
+		return map;
+	};
 
-	// get existing data
+	// do an initial load of all broadcasters
+	const broadcasterData = await load();
 
+	const hydrateCard = (id: string, username: string = "") => {
+		const obj = broadcasterData.get(id);
+		if (obj) {
+			audioUrlInput!.value = obj.audio;
+			imageUrlInput!.value = obj.img;
+		} else {
+			audioUrlInput!.value = "";
+			imageUrlInput!.value = "";
+		}
+
+		configCard?.classList.remove('invisible')
+		configCardTitle!.textContent = username;
+	};
+
+	if (broadcaster) {
+		const a: HTMLLIElement | null = document.querySelector(
+			`[data-id="${broadcaster}"]`,
+		);
+		if (a) {
+			hydrateCard(broadcaster, a.dataset.username);
+		}
+	}
 
 	form?.addEventListener("submit", async (e) => {
 		e.preventDefault();
 		if (!user || !imageUrlInput || !audioUrlInput) return;
-        console.log(broadcaster)
+		console.log(broadcaster);
 
 		const { error } = await supabase.from("assets").upsert(
 			{
@@ -167,25 +181,25 @@ const { data: channels, error } = await supabase.functions.invoke(
 		);
 
 		if (error) {
-            console.log(error)
-			// status!.textContent = `Failed to save: ${error.message}`;
+			console.log(error);
 		} else {
-			// status!.textContent = "Saved.";
+			const obj = {
+				audio: audioUrlInput.value,
+				img: imageUrlInput.value,
+			};
+			broadcasterData.set(broadcaster, obj);
 		}
 	});
-
-    const configCard = document.querySelector(".config-card")
 
 	const listItems = document.getElementById("streamer-list");
 	if (listItems) {
 		listItems.querySelectorAll("li").forEach((li) => {
 			li.addEventListener("click", (event) => {
-				// set active as li.value
 				const id = li.dataset.id;
-                if (!id) return
-                broadcaster = id;
-                getData(id)
-                configCard?.toggleAttribute('hidden', false)
+				const username = li.dataset.username;
+				if (!id || !username) return;
+				broadcaster = id;
+				hydrateCard(id, username);
 			});
 		});
 	}

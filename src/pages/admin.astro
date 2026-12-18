@@ -1,9 +1,8 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Header from "../components/Header.astro";
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 import Code from "../components/Code.astro";
 import Card from "../layouts/Card.astro";
+import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
 
 export const prerender = false;
 
@@ -17,6 +16,7 @@ if (!data.user) {
 const user = data.user;
 const twitch_id = user.user_metadata.provider_id;
 const username = user.user_metadata.name;
+const avatar = user.user_metadata.avatar_url;
 
 if (user) {
 	console.log(user.id);
@@ -85,170 +85,106 @@ const rewardsDebug = [
 ];
 ---
 
-<Layout title="streamer configuration">
-	<Header username={username} avatar={user.user_metadata.avatar_url} />
-	<main class="mx-auto p-4">
-		<div class="grid grid-cols-5">
-			<ul class="list bg-base-100 rounded-box shadow-md col-span-2">
-				<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
-					- setup -
-				</li>
+<AuthenticatedLayout title="streamer configuration" {username} {avatar}>
+	<div class="grid grid-cols-5 gap-2">
+		<ul class="list bg-base-100 rounded-box shadow-md col-span-2 overflow-y-auto">
+			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">- first-time setup -</li>
+			<li class="list-row items-center">
+				<i class="fa-solid fa-1"></i>
+				<div>
+					<h3>configure checkin event</h3>
+					<div class="flex flex-col gap-3">
+						<p>
+							Select your daily checkin redeem from the list
+							below. This will enable the alerts for that redeem
+						</p>
+						<select id="reward-select" class="select w-full">
+							<option disabled selected>
+								Select a redeem
+							</option>
+							{rewards &&
+								rewards.map((reward: any) => (
+									<option value={reward.id}>
+										{reward.title}
+									</option>
+								))}
+						</select>
+					</div>
+				</div>
+			</li>
+			<li class="list-row items-center">
+				<i class="fa-solid fa-2"></i>
+				<div>
+					<h3>configure OBS</h3>
+					<div class="flex flex-col gap-3">
+						<p>
+							OBS must be configured with a new Browser Source to
+							house the checkin assets. Set the URL to the below
+							link. This is unique for your user
+						</p>
+						<code class="bg-base-200 text-base-content py-2 rounded-xl ps-5">
+							{sourceLink}
+						</code>
+					</div>
+				</div>
+			</li>
+			<li class="list-row items-center">
+				<i class="fa-solid fa-3"></i>
+				<div>
+					<h3>configure Twitch alerts</h3>
+					<div class="flex flex-col gap-3">
+						<p>
+							This alert queue wants to work alongside Twitch
+							Alerts, but we don't want to conflict on alerts. To
+							get around this, configure your redeems alerts in
+							Twitch alerts to be an empty screen for the duration
+							of this alert
+						</p>
+						<a
+							class="link link-primary"
+							href="https://dashboard.twitch.tv/stream-alerts"
+						>
+							Twitch Alerts
+						</a>
+					</div>
+				</div>
+			</li>
+			<li class="list-row items-center">
+				<i class="fa-solid fa-4"></i>
+				<div>
+					<h3>your signup link</h3>
+					<div class="flex flex-col gap-3">
+						<p>
+							Give your users this link and they can use it to
+							configure their checkin image/audio
+						</p>
+						<code class="bg-base-200 text-base-content py-2 rounded-xl ps-5">
+							{signupLink}
+						</code>
+					</div>
+				</div>
+			</li>
+			<li class="list-row items-center">
+				<i class="fa-solid fa-4"></i>
+				<div>
+					<h3>your signup link</h3>
+					<div class="flex flex-col gap-3">
+						<p>
+							Give your users this link and they can use it to
+							configure their checkin image/audio
+						</p>
+						<code class="bg-base-200 text-base-content py-2 rounded-xl ps-5">
+							{signupLink}
+						</code>
+					</div>
+				</div>
+			</li>
+		</ul>
+		<div class="card bg-base-100 col-span-3">
 
-				<li class="list-row items-center">
-					<i class="fa-solid fa-1"></i>
-					<div>
-						<h3>configure checkin event</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								Select your daily checkin redeem from the list
-								below. This will enable the alerts for that
-								redeem
-							</p>
-							<select id="reward-select" class="select w-full">
-								<option disabled selected>
-									Select a redeem
-								</option>
-								{rewards &&
-									rewards.map((reward: any) => (
-										<option value={reward.id}>
-											{reward.title}
-										</option>
-									))}
-							</select>
-						</div>
-					</div>
-				</li>
-				<li class="list-row items-center">
-					<i class="fa-solid fa-2"></i>
-					<div>
-						<h3>configure OBS</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								OBS must be configured with a new Browser Source
-								to house the checkin assets. Set the URL to the
-								below link. This is unique for your user
-							</p>
-							<Code content={sourceLink} />
-						</div>
-					</div>
-				</li>
-				<li class="list-row items-center">
-					<i class="fa-solid fa-3"></i>
-					<div>
-						<h3>configure Twitch alerts</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								This alert queue wants to work alongside Twitch
-								Alerts, but we don't want to conflict on alerts.
-								To get around this, configure your redeems
-								alerts in Twitch alerts to be an empty screen
-								for the duration of this alert
-							</p>
-							<a
-								class="link link-primary"
-								href="https://dashboard.twitch.tv/stream-alerts"
-							>
-								Twitch Alerts
-							</a>
-						</div>
-					</div>
-				</li>
-				<li class="list-row items-center">
-					<i class="fa-solid fa-4"></i>
-					<div>
-						<h3>your signup link</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								Give your users this link and they can use it to
-								configure their checkin image/audio
-							</p>
-							<Code content={signupLink} />
-						</div>
-					</div>
-				</li>
-			</ul>
-			<ul class="list bg-base-100 rounded-box shadow-md col-span-3">
-				<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
-					- user management -
-				</li>
-
-				<li class="list-row items-center">
-					<i class="fa-solid fa-1"></i>
-					<div>
-						<h3>configure checkin event</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								Select your daily checkin redeem from the list
-								below. This will enable the alerts for that
-								redeem
-							</p>
-							<select id="reward-select" class="select w-full">
-								<option disabled selected>
-									Select a redeem
-								</option>
-								{rewards &&
-									rewards.map((reward: any) => (
-										<option value={reward.id}>
-											{reward.title}
-										</option>
-									))}
-							</select>
-						</div>
-					</div>
-				</li>
-				<li class="list-row items-center">
-					<i class="fa-solid fa-2"></i>
-					<div>
-						<h3>configure OBS</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								OBS must be configured with a new Browser Source
-								to house the checkin assets. Set the URL to the
-								below link. This is unique for your user
-							</p>
-							<Code content={sourceLink} />
-						</div>
-					</div>
-				</li>
-				<li class="list-row items-center">
-					<i class="fa-solid fa-3"></i>
-					<div>
-						<h3>configure Twitch alerts</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								This alert queue wants to work alongside Twitch
-								Alerts, but we don't want to conflict on alerts.
-								To get around this, configure your redeems
-								alerts in Twitch alerts to be an empty screen
-								for the duration of this alert
-							</p>
-							<a
-								class="link link-primary"
-								href="https://dashboard.twitch.tv/stream-alerts"
-							>
-								Twitch Alerts
-							</a>
-						</div>
-					</div>
-				</li>
-				<li class="list-row items-center">
-					<i class="fa-solid fa-4"></i>
-					<div>
-						<h3>your signup link</h3>
-						<div class="flex flex-col gap-3">
-							<p>
-								Give your users this link and they can use it to
-								configure their checkin image/audio
-							</p>
-							<Code content={signupLink} />
-						</div>
-					</div>
-				</li>
-			</ul>
 		</div>
-
-	</main>
-</Layout>
+	</div>
+</AuthenticatedLayout>
 
 <script>
 	import { supabase } from "../lib/supabaseClient";

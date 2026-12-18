@@ -12,23 +12,21 @@ const currentPath = Astro.url.pathname;
 <header class="flex justify-between items-center px-5 pb-3 pt-1">
 	<div class="flex items-center gap-15">
 		<h1 class="text-ink-black-800">custom-checkins</h1>
-		<div class="flex items-center gap-1">
-			<button
-				onclick="window.location.href='/admin'"
-				class={`btn btn-base-200 btn-ghost`}
-			>
-				<h2 class="text-base-200-content">[ streamer config ]</h2>
-			</button>
-			<button
-				onclick="window.location.href='/viewer'"
-				class={`btn btn-base-200 btn-ghost`}
-			>
-				<h2 class="text-base-200-content">[ viewer config ]</h2>
-			</button>
+		<div role="tablist" class="tabs tabs-border">
+			<a role="tab" class={"tab" + (currentPath == '/admin' ? " tab-active" : "")} href="admin">
+				streamer config
+			</a>
+			<a role="tab" class={"tab" + (currentPath == '/viewer' ? " tab-active" : "")} href="/viewer">
+				my checkins
+			</a>
 		</div>
 	</div>
 	<div class="dropdown dropdown-end">
-		<div tabindex="0" role="button" class="flex items-center gap-2  hover:bg-base-200 cursor-pointer py-2 px-4 rounded-xl">
+		<div
+			tabindex="0"
+			role="button"
+			class="flex items-center gap-2 hover:bg-base-200 cursor-pointer py-2 px-4 rounded-xl"
+		>
 			<p class="text-ink-black-800 pe-2">{username}</p>
 			<img src={avatar} class="rounded-full size-8 ring-2 ring-white" />
 		</div>
@@ -37,7 +35,9 @@ const currentPath = Astro.url.pathname;
 			class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm"
 		>
 			<li>
-				<a id="signout-btn" class="btn btn-error btn-soft">sign out</a>
+				<a id="signout-btn" class="btn btn-error btn-soft">
+					sign out
+				</a>
 			</li>
 		</ul>
 	</div>
