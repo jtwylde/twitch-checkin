@@ -10,7 +10,7 @@ const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
 const { data } = await supabase.auth.getUser();
 
 if (data.user) {
-	return Astro.redirect("/admin");
+	return Astro.redirect("/viewer");
 }
 
 const broadcaster = Astro.url.searchParams.get("broadcaster");
