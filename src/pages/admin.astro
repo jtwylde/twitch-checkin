@@ -1,7 +1,5 @@
 ---
 import { createSupabaseServerClient } from "../lib/supabaseServer";
-import Code from "../components/Code.astro";
-import Card from "../layouts/Card.astro";
 import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
 
 export const prerender = false;
@@ -19,7 +17,6 @@ const username = user.user_metadata.name;
 const avatar = user.user_metadata.avatar_url;
 
 if (user) {
-	console.log(user.id);
 	const { data, error } = await supabase
 		.from("broadcaster")
 		.upsert(
@@ -61,34 +58,75 @@ const getTwitchRewards = async () => {
 
 const rewards = await getTwitchRewards();
 
-const rewardsDebug = [
-	{
-		id: "abc123",
-		title: "Option 1",
-	},
-	{
-		id: "abc123",
-		title: "Option 2",
-	},
-	{
-		id: "abc123",
-		title: "Option 3",
-	},
-	{
-		id: "abc123",
-		title: "Option 4",
-	},
-	{
-		id: "abc123",
-		title: "Option 5",
-	},
-];
+const getUsers = async () => {
+	const { data, error } = await supabase
+		.from("assets_approval")
+		.select(
+			`user_id, assets_id, approved, assets (image_url, audio_url), viewer (username, avatar)`,
+		)
+		.overrideTypes<
+			{
+				user_id: string;
+				assets_id: string;
+				approved: boolean;
+				assets: {
+					image_url: string;
+					audio_url: string;
+				};
+				viewer: {
+					avatar: string;
+					username: string;
+				};
+			}[],
+			{ merge: false }
+		>();
+	if (error) {
+		console.error(error);
+		return;
+	}
+	return data;
+};
+
+const userAssets = await getUsers();
 ---
 
 <AuthenticatedLayout title="streamer configuration" {username} {avatar}>
-	<div class="grid grid-cols-5 gap-2">
-		<ul class="list bg-base-100 rounded-box shadow-md col-span-2 overflow-y-auto">
-			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">- first-time setup -</li>
+	<div class="grid grid-cols-5 gap-2 flex-1 min-h-0">
+		<ul class="list bg-base-100 rounded-box shadow-md col-span-1 h-full overflow-y-auto">
+			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
+				- user management -
+			</li>
+			{userAssets &&
+				userAssets.map((user) => {
+					return (
+						<li
+							data-id={user.user_id}
+							data-username={user.viewer.username}
+							class="user-list-item group list-row flex items-center justify-between hover:bg-base-200 cursor-pointer rounded-none"
+						>
+							<div class="flex items-center gap-3">
+								<img
+									src={user.viewer.avatar}
+									class="rounded-full size-8 ring-2 ring-white"
+								/>
+
+								<h4 class="group-hover:text-base-content">
+									{user.viewer.username}
+								</h4>
+							</div>
+							{user.approved ? (
+								<i class="fa-regular fa-check"></i>
+							) : (
+								<i class="fa-regular fa-clock"></i>
+							)}
+						</li>
+					);
+				})}
+		</ul>
+		<ul class="list bg-base-100 rounded-box shadow-md col-span-4 h-full overflow-y-auto">
+			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
+				- first-time setup -
+			</li>
 			<li class="list-row items-center">
 				<i class="fa-solid fa-1"></i>
 				<div>
@@ -143,6 +181,7 @@ const rewardsDebug = [
 						<a
 							class="link link-primary"
 							href="https://dashboard.twitch.tv/stream-alerts"
+							target="_blank"
 						>
 							Twitch Alerts
 						</a>
@@ -165,24 +204,30 @@ const rewardsDebug = [
 				</div>
 			</li>
 			<li class="list-row items-center">
-				<i class="fa-solid fa-4"></i>
+				<i class="fa-solid fa-5"></i>
 				<div>
-					<h3>your signup link</h3>
+					<h3>approve signups</h3>
 					<div class="flex flex-col gap-3">
 						<p>
-							Give your users this link and they can use it to
-							configure their checkin image/audio
+							Users can freely upload their own images/audio for
+							checkin alerts, but they'll only be used after you
+							approve them. You'll be able to approve signups after finishing this setup
 						</p>
-						<code class="bg-base-200 text-base-content py-2 rounded-xl ps-5">
-							{signupLink}
-						</code>
+					</div>
+				</div>
+			</li>
+			<li class="list-row items-center justify-center mx-auto pb-10">
+				<div>
+					<div class="flex flex-col gap-3">
+						<h3 class="text-center">ready to go?</h3>
+						<p>
+							Click below to close the first-time setup menu. The options here can be viewed/edited at anytime. 
+						</p>
+						<button class="btn btn-success text-success-content">all done</button>
 					</div>
 				</div>
 			</li>
 		</ul>
-		<div class="card bg-base-100 col-span-3">
-
-		</div>
 	</div>
 </AuthenticatedLayout>
 
@@ -249,4 +294,14 @@ const rewardsDebug = [
 			}
 		});
 	}
+
+	document.querySelectorAll<HTMLElement>(".user-list-item").forEach((item) => {
+		item.addEventListener("click", async (_) => {
+			const userId = item.dataset.id;
+			// approve this
+			const { data, error } = await supabase.from("assets_approval").update({ approved: true}).eq("user_id", userId);
+			console.log(data);
+			console.log(error);
+		})
+	})
 </script>

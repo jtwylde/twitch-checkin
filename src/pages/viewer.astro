@@ -1,6 +1,5 @@
 ---
 import { createSupabaseServerClient } from "../lib/supabaseServer";
-import Card from "../layouts/Card.astro";
 import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
 
 export const prerender = false;
@@ -22,30 +21,24 @@ const user = data.user;
 const { data: sessionData } = await supabase.auth.getSession();
 const twitchUserToken = sessionData.session?.provider_token;
 
-// const { data: channels, error } = await supabase.functions.invoke(
-// 	"get-available-channels",
-// 	{
-// 		body: { twitch_user_token: twitchUserToken },
-// 	},
-// );
+const { data: channels, error } = await supabase.functions.invoke(
+	"get-available-channels",
+	{
+		body: { twitch_user_token: twitchUserToken },
+	},
+);
 
 const username = user.user_metadata.name;
 const avatar = user.user_metadata.avatar_url;
-
-const channels = [
-	{ username: "iubi", twitch_id: "111" },
-	{ username: "jofbob", twitch_id: "123" },
-	{ username: "chilli", twitch_id: "789" },
-];
 ---
 
 <div id="broadcaster-id" data-broadcaster-id={broadcaster} />
 
 <AuthenticatedLayout title="viewer configuration" {username} {avatar}>
-	<div class="grid grid-cols-5 gap-2">
+	<div class="grid grid-cols-5 gap-2 min-h-0">
 		<ul
 			id="streamer-list"
-			class="list bg-base-100 rounded-box shadow-md col-span-2 rounded-e-none"
+			class="list bg-base-100 rounded-box shadow-md col-span-1 h-full overflow-y-auto"
 		>
 			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- followed streamers -
@@ -55,24 +48,23 @@ const channels = [
 					<li
 						data-id={c.twitch_id}
 						data-username={c.username}
-						class="group list-row flex justify-between items-center hover:bg-primary cursor-pointer rounded-e-none"
+						class="group list-row flex justify-between items-center hover:bg-base-200 cursor-pointer rounded-none"
 					>
-						<h4 class="group-hover:text-primary-content">
+						<h4 class="group-hover:text-base-content">
 							{c.username}
 						</h4>
-						<i class="group-hover:text-primary-content fa-solid fa-chevron-right"></i>
+						<i class="group-hover:text-base-content fa-solid fa-chevron-right"></i>
 					</li>
 				))
 			) : (
-				<p>
+				<li class="group list-row flex justify-between items-center rounded-none disabled">
 					looks like no streamers you follow have registered with
 					custom-checkins
-				</p>
+				</li>
 			)}
 		</ul>
-		<div
-			class="card config-card col-span-3 bg-base-100 shadow-md rounded-s-none invisible h-min"
-		>
+		<!-- TODO put a preview here -->
+		<div class="card config-card col-span-4 bg-base-100 shadow-md rounded-s-none invisible h-min">
 			<p class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- config for <span></span> -
 			</p>
@@ -151,7 +143,7 @@ const channels = [
 			imageUrlInput!.value = "";
 		}
 
-		configCard?.classList.remove('invisible')
+		configCard?.classList.remove("invisible");
 		configCardTitle!.textContent = username;
 	};
 

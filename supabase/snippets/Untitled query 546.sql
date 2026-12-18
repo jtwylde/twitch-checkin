@@ -1,0 +1,1 @@
+GRANT UPDATE ON public.assets_approval TO authenticated;
