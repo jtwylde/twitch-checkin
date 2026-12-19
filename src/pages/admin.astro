@@ -64,6 +64,7 @@ const getUsers = async () => {
 		.select(
 			`user_id, assets_id, approved, assets (image_url, audio_url), viewer (username, avatar)`,
 		)
+		.eq('broadcaster_user_id', user.id)
 		.overrideTypes<
 			{
 				user_id: string;
