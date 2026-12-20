@@ -1,10 +1,12 @@
 ---
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
+import { createSupabaseAdminClient } from "../lib/supabaseAdmin";
 
 export const prerender = false;
 
 const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+const supabaseAdmin = createSupabaseAdminClient(Astro.request, Astro.cookies);
 const { data } = await supabase.auth.getUser();
 
 if (!data.user) {
@@ -16,13 +18,14 @@ const twitch_id = user.user_metadata.provider_id;
 const username = user.user_metadata.name;
 const avatar = user.user_metadata.avatar_url;
 
-if (user) {
+const setBroadcaster = Astro.url.searchParams.has("set_broadcaster");
+
+// ensure user is a broadcaster
+if (setBroadcaster) {
 	const { data, error } = await supabase
-		.from("broadcaster")
-		.upsert(
-			{ user_id: user.id, twitch_id, username },
-			{ onConflict: "user_id" },
-		);
+		.from("checkin_user")
+		.update({ is_broadcaster: true })
+		.eq("user_id", user.id);
 
 	if (error) {
 		console.error(error);
@@ -45,10 +48,8 @@ const getTwitchRewards = async () => {
 		);
 
 		if (error) {
-			const message =
-				"failed to load channel rewards. this could be because you are not affiliate";
-			// TODO add frontend erro
-			console.log(error);
+			// TODO add error to frontend
+			console.error("failed to load rewards");
 			return;
 		}
 
@@ -59,25 +60,24 @@ const getTwitchRewards = async () => {
 const rewards = await getTwitchRewards();
 
 const getUsers = async () => {
-	const { data, error } = await supabase
-		.from("assets_approval")
+	const { data, error } = await supabaseAdmin
+		.from("checkin_asset")
 		.select(
-			`user_id, assets_id, approved, assets (image_url, audio_url), viewer (username, avatar)`,
+			`user_id, twitch_id, broadcaster_twitch_id, approval, checkin_user!fk_user_id (username, avatar)`,
 		)
-		.eq('broadcaster_user_id', user.id)
+		.eq("broadcaster_twitch_id", twitch_id)
 		.overrideTypes<
 			{
 				user_id: string;
-				assets_id: string;
-				approved: boolean;
-				assets: {
-					image_url: string;
-					audio_url: string;
-				};
-				viewer: {
+				twitch_id: string;
+				broadcaster_twitch_id: string;
+				image_url: string;
+				audio_url: string;
+				checkin_user: {
 					avatar: string;
 					username: string;
 				};
+				approval: boolean;
 			}[],
 			{ merge: false }
 		>();
@@ -102,20 +102,20 @@ const userAssets = await getUsers();
 					return (
 						<li
 							data-id={user.user_id}
-							data-username={user.viewer.username}
+							data-username={user.checkin_user.username}
 							class="user-list-item group list-row flex items-center justify-between hover:bg-base-200 cursor-pointer rounded-none"
 						>
 							<div class="flex items-center gap-3">
 								<img
-									src={user.viewer.avatar}
+									src={user.checkin_user.avatar}
 									class="rounded-full size-8 ring-2 ring-white"
 								/>
 
 								<h4 class="group-hover:text-base-content">
-									{user.viewer.username}
+									{user.checkin_user.username}
 								</h4>
 							</div>
-							{user.approved ? (
+							{user.approval ? (
 								<i class="fa-regular fa-check"></i>
 							) : (
 								<i class="fa-regular fa-clock"></i>
@@ -212,7 +212,8 @@ const userAssets = await getUsers();
 						<p>
 							Users can freely upload their own images/audio for
 							checkin alerts, but they'll only be used after you
-							approve them. You'll be able to approve signups after finishing this setup
+							approve them. You'll be able to approve signups
+							after finishing this setup
 						</p>
 					</div>
 				</div>
@@ -222,9 +223,12 @@ const userAssets = await getUsers();
 					<div class="flex flex-col gap-3">
 						<h3 class="text-center">ready to go?</h3>
 						<p>
-							Click below to close the first-time setup menu. The options here can be viewed/edited at anytime. 
+							Click below to close the first-time setup menu. The
+							options here can be viewed/edited at anytime.
 						</p>
-						<button class="btn btn-success text-success-content">all done</button>
+						<button class="btn btn-success text-success-content">
+							all done
+						</button>
 					</div>
 				</div>
 			</li>
@@ -234,9 +238,6 @@ const userAssets = await getUsers();
 
 <script>
 	import { supabase } from "../lib/supabaseClient";
-	import { FunctionsHttpError } from "@supabase/supabase-js";
-
-	const rewardStatus = document.querySelector("#reward-status");
 
 	const rewardSelect = document.getElementById("reward-select");
 
@@ -247,26 +248,6 @@ const userAssets = await getUsers();
 	const user = userData.user;
 
 	if (twitchUserToken) {
-		const { error } = await supabase.functions.invoke("list-rewards", {
-			body: { twitch_user_token: twitchUserToken },
-		});
-
-		if (error) {
-			let message =
-				"failed to load channel rewards. this could be because you are not affiliate";
-
-			if (error instanceof FunctionsHttpError) {
-				try {
-					const body = await error.context.json();
-					message = body?.error?.message ?? message;
-				} catch {
-					// response wasn't JSON, fall back to the generic message
-				}
-			}
-
-			if (rewardStatus) rewardStatus.textContent = message;
-		}
-
 		rewardSelect?.addEventListener("change", async (event: any) => {
 			const rewardId = event.target?.value;
 
@@ -296,13 +277,19 @@ const userAssets = await getUsers();
 		});
 	}
 
-	document.querySelectorAll<HTMLElement>(".user-list-item").forEach((item) => {
-		item.addEventListener("click", async (_) => {
-			const userId = item.dataset.id;
-			// approve this
-			const { data, error } = await supabase.from("assets_approval").update({ approved: true}).eq("user_id", userId);
-			console.log(data);
-			console.log(error);
-		})
-	})
+	document
+		.querySelectorAll<HTMLElement>(".user-list-item")
+		.forEach((item) => {
+			item.addEventListener("click", async (_) => {
+				const userId = item.dataset.id;
+				// TODO, invoke a supabase approve-assets edge function instead
+				// approve this
+				const { data, error } = await supabase
+					.from("assets_approval")
+					.update({ approved: true })
+					.eq("user_id", userId);
+				console.log(data);
+				console.log(error);
+			});
+		});
 </script>

@@ -20,19 +20,6 @@ const user = data.user;
 
 const username = user.user_metadata.name;
 const avatar = user.user_metadata.avatar_url;
-// ensure viewer row exists
-if (user) {
-	const { data, error } = await supabase
-		.from("viewer")
-		.upsert(
-			{ user_id: user.id, username, avatar },
-			{ onConflict: "user_id" },
-		);
-
-	if (error) {
-		console.error(error);
-	}
-}
 
 const { data: sessionData } = await supabase.auth.getSession();
 const twitchUserToken = sessionData.session?.provider_token;

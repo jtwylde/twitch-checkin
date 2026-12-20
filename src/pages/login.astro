@@ -1,5 +1,4 @@
 ---
-import Button from "../components/Button.astro";
 import Card from "../layouts/Card.astro";
 import Layout from "../layouts/Layout.astro";
 import { createSupabaseServerClient } from "../lib/supabaseServer";
@@ -17,7 +16,7 @@ const broadcaster = Astro.url.searchParams.get("broadcaster");
 const isViewer = Astro.url.searchParams.has("viewer");
 let broadcasterName, broadcasterAvatar;
 if (broadcaster) {
-	// grab broadcaster info from backend
+	// TODO grab broadcaster info from backend
 	broadcasterName = "temp";
 	broadcasterAvatar = "temp";
 }
@@ -124,7 +123,7 @@ const selectViewer = Boolean(isViewer || broadcaster);
 			provider: "twitch",
 			options: {
 				scopes: "channel:read:redemptions user:read:follows",
-				redirectTo: `${baseUrl}/admin`,
+				redirectTo: `${baseUrl}/admin?set_broadcaster`,
 			},
 		});
 
