@@ -5,8 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   output: 'static',
-  adapter: netlify(),
-
   vite: {
     plugins: [tailwindcss()]
   }
