@@ -2,93 +2,54 @@
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
 import { createSupabaseAdminClient } from "../lib/supabaseAdmin";
+import { extractUserData } from "../scripts/auth_helpers";
+import {
+	getBroadcasterUsers,
+	getTwitchRewards,
+	setIsBroadcaster,
+} from "../scripts/database";
 
 export const prerender = false;
 
+// supabase clients
 const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
 const supabaseAdmin = createSupabaseAdminClient(Astro.request, Astro.cookies);
-const { data } = await supabase.auth.getUser();
 
-if (!data.user) {
+// user auth
+const { data: userData } = await supabase.auth.getUser();
+const user = userData.user;
+if (!user) {
 	return Astro.redirect("/login");
 }
+const { user_id, twitch_id, username, avatar } = extractUserData(user);
 
-const user = data.user;
-const twitch_id = user.user_metadata.provider_id;
-const username = user.user_metadata.name;
-const avatar = user.user_metadata.avatar_url;
+// template variables
+let broadcasterUsers;
+let rewards;
 
-const setBroadcaster = Astro.url.searchParams.has("set_broadcaster");
-
-// ensure user is a broadcaster
-if (setBroadcaster) {
-	const { data, error } = await supabase
-		.from("checkin_user")
-		.update({ is_broadcaster: true })
-		.eq("user_id", user.id);
-
-	if (error) {
-		console.error(error);
+try {
+	// ensure user is a broadcaster
+	const setBroadcaster = Astro.url.searchParams.has("set_broadcaster");
+	if (setBroadcaster) {
+		setIsBroadcaster(supabase, user_id);
 	}
+
+	// get users
+	broadcasterUsers = await getBroadcasterUsers(supabaseAdmin, twitch_id);
+
+	// get twitch rewards
+	try {
+		rewards = await getTwitchRewards(supabase);
+	} catch (error) {
+		// its no biggie if this fails (under certain status codes), silently fail it and report to the user
+		// TODO, fix this
+	}
+} catch (error) {
+	console.error(error);
 }
 
 const signupLink = `${Astro.url.origin}/viewer?broadcaster=${twitch_id}`;
 const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
-
-const getTwitchRewards = async () => {
-	const { data: sessionData } = await supabase.auth.getSession();
-	const twitchUserToken = sessionData.session?.provider_token;
-
-	if (twitchUserToken) {
-		const { data, error } = await supabase.functions.invoke(
-			"list-rewards",
-			{
-				body: { twitch_user_token: twitchUserToken },
-			},
-		);
-
-		if (error) {
-			// TODO add error to frontend
-			console.error("failed to load rewards");
-			return;
-		}
-
-		return data.rewards;
-	}
-};
-
-const rewards = await getTwitchRewards();
-
-const getUsers = async () => {
-	const { data, error } = await supabaseAdmin
-		.from("checkin_asset")
-		.select(
-			`user_id, twitch_id, broadcaster_twitch_id, approval, checkin_user!fk_user_id (username, avatar)`,
-		)
-		.eq("broadcaster_twitch_id", twitch_id)
-		.overrideTypes<
-			{
-				user_id: string;
-				twitch_id: string;
-				broadcaster_twitch_id: string;
-				image_url: string;
-				audio_url: string;
-				checkin_user: {
-					avatar: string;
-					username: string;
-				};
-				approval: boolean;
-			}[],
-			{ merge: false }
-		>();
-	if (error) {
-		console.error(error);
-		return;
-	}
-	return data;
-};
-
-const userAssets = await getUsers();
 ---
 
 <AuthenticatedLayout title="streamer configuration" {username} {avatar}>
@@ -97,11 +58,11 @@ const userAssets = await getUsers();
 			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- user management -
 			</li>
-			{userAssets &&
-				userAssets.map((user) => {
+			{broadcasterUsers &&
+				broadcasterUsers.map((user) => {
 					return (
 						<li
-							data-id={user.user_id}
+							data-id={user.twitch_id}
 							data-username={user.checkin_user.username}
 							class="user-list-item group list-row flex items-center justify-between hover:bg-base-200 cursor-pointer rounded-none"
 						>
@@ -115,11 +76,13 @@ const userAssets = await getUsers();
 									{user.checkin_user.username}
 								</h4>
 							</div>
-							{user.approval ? (
-								<i class="fa-regular fa-check"></i>
-							) : (
-								<i class="fa-regular fa-clock"></i>
-							)}
+							<div>
+								{user.approval ? (
+									<i class="fa-regular fa-check"></i>
+								) : (
+									<i class="fa-regular fa-clock"></i>
+								)}
+							</div>
 						</li>
 					);
 				})}
@@ -238,58 +201,52 @@ const userAssets = await getUsers();
 
 <script>
 	import { supabase } from "../lib/supabaseClient";
-
-	const rewardSelect = document.getElementById("reward-select");
+	import { extractUserData } from "../scripts/auth_helpers";
+	import { approveAssets, subscribeToWebhook, updateRewardId } from "../scripts/database";
 
 	const { data: sessionData } = await supabase.auth.getSession();
 	const twitchUserToken = sessionData.session?.provider_token;
 
 	const { data: userData } = await supabase.auth.getUser();
-	const user = userData.user;
+	if (!userData.user) {
+		window.location.href = "/login";
+	}
+	const { user_id } = extractUserData(userData.user!)
 
+	// add handlers for subscribing to webhooks
 	if (twitchUserToken) {
+		const rewardSelect = document.getElementById("reward-select");
 		rewardSelect?.addEventListener("change", async (event: any) => {
-			const rewardId = event.target?.value;
+			const reward_id = event.target?.value;
 
-			const { error: updateError } = await supabase
-				.from("broadcaster")
-				.update({ reward_id: rewardId })
-				.eq("user_id", user?.id);
-
-			if (updateError) {
-				console.error(updateError);
-				return;
-			}
-
-			const { error: subscribeError } = await supabase.functions.invoke(
-				"subscribe-events",
-				{
-					body: {
-						rewardId,
-					},
-				},
-			);
-
-			if (subscribeError) {
-				console.error(`Failed: ${subscribeError.message}`);
-				return;
+			try {
+				await updateRewardId(supabase, reward_id, user_id)
+				await subscribeToWebhook(supabase, reward_id);
+			} catch (error) {
+				console.error(error)
 			}
 		});
 	}
 
+	// add handlers for approving assets
 	document
 		.querySelectorAll<HTMLElement>(".user-list-item")
 		.forEach((item) => {
 			item.addEventListener("click", async (_) => {
 				const userId = item.dataset.id;
-				// TODO, invoke a supabase approve-assets edge function instead
-				// approve this
-				const { data, error } = await supabase
-					.from("assets_approval")
-					.update({ approved: true })
-					.eq("user_id", userId);
-				console.log(data);
-				console.log(error);
+				try {
+					// try to approve the assets
+					if (!userId) throw "couldn't get user id";
+					approveAssets(supabase, userId);
+
+					// update users tick
+					item.querySelector("i")?.classList.replace(
+						"fa-clock",
+						"fa-check",
+					);
+				} catch (error) {
+					console.error(error);
+				}
 			});
 		});
 </script>

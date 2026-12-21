@@ -1,36 +1,37 @@
 ---
 import { createSupabaseServerClient } from "../lib/supabaseServer";
 import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
+import { extractUserData } from "../scripts/auth_helpers";
+import { getAvailableChannels } from "../scripts/database";
 
 export const prerender = false;
 
-const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
-const { data } = await supabase.auth.getUser();
-
+// optional GET params
 const broadcaster = Astro.url.searchParams.get("broadcaster");
 
-if (!data.user) {
+// supabase clients
+const supabase = createSupabaseServerClient(Astro.request, Astro.cookies);
+
+// user auth
+const { data: userData } = await supabase.auth.getUser();
+const user = userData.user;
+if (!user) {
 	if (broadcaster) {
 		return Astro.redirect(`/login?broadcaster=${broadcaster}`);
 	} else {
 		return Astro.redirect(`/login`);
 	}
 }
-const user = data.user;
+const { username, avatar } = extractUserData(user);
 
-const username = user.user_metadata.name;
-const avatar = user.user_metadata.avatar_url;
+// template variables
+let channels;
 
-const { data: sessionData } = await supabase.auth.getSession();
-const twitchUserToken = sessionData.session?.provider_token;
-
-const { data: channels, error } = await supabase.functions.invoke(
-	"get-available-channels",
-	{
-		body: { twitch_user_token: twitchUserToken },
-	},
-);
-
+try {
+	channels = await getAvailableChannels(supabase);
+} catch (error) {
+	console.error(error);
+}
 ---
 
 <div id="broadcaster-id" data-broadcaster-id={broadcaster} />
@@ -44,7 +45,7 @@ const { data: channels, error } = await supabase.functions.invoke(
 			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- followed streamers -
 			</li>
-			{channels ? (
+			{channels && channels.length > 0 ? (
 				channels.map((c: { twitch_id: string; username: string }) => (
 					<li
 						data-id={c.twitch_id}
@@ -92,48 +93,35 @@ const { data: channels, error } = await supabase.functions.invoke(
 
 <script>
 	import { supabase } from "../lib/supabaseClient";
+	import { extractUserData } from "../scripts/auth_helpers";
+	import { getUserAssets, updateAssets } from "../scripts/database";
 
-	let broadcaster = document
-		.querySelector("#broadcaster-id")
-		?.getAttribute("data-broadcaster-id");
+	// state
+	let broadcaster: string;
 
+	// load GET params
+	broadcaster =
+		document
+			.querySelector("#broadcaster-id")
+			?.getAttribute("data-broadcaster-id") ?? "";
+
+	// assets form
 	const form = document.querySelector<HTMLFormElement>("#form");
 	const imageUrlInput =
 		document.querySelector<HTMLInputElement>("#image-url");
 	const audioUrlInput =
 		document.querySelector<HTMLInputElement>("#audio-url");
-	const status = document.querySelector("#status");
-
 	const configCard = document.querySelector(".config-card");
 	const configCardTitle = configCard?.querySelector("p>span");
 
-	const { data } = await supabase.auth.getUser();
-	const user = data.user;
+	const { data: userData } = await supabase.auth.getUser();
+	const user = userData.user!;
 
-	const load = async () => {
-		const map = new Map();
-		if (user) {
-			const { data, error } = await supabase
-				.from("assets")
-				.select()
-				.eq("user_id", user.id);
-			if (error) {
-				console.error(error);
-			}
+	const { user_id } = extractUserData(user);
 
-			if (data) {
-				for (const row of data) {
-					const obj = { img: row.image_url, audio: row.audio_url };
-					map.set(row.broadcaster_id, obj);
-				}
-			}
-		}
-		return map;
-	};
+	let broadcasterData: Map<string, any>;
 
-	// do an initial load of all broadcasters
-	const broadcasterData = await load();
-
+	// callback to fill in config info
 	const hydrateCard = (id: string, username: string = "") => {
 		const obj = broadcasterData.get(id);
 		if (obj) {
@@ -148,42 +136,50 @@ const { data: channels, error } = await supabase.functions.invoke(
 		configCardTitle!.textContent = username;
 	};
 
-	if (broadcaster) {
-		const a: HTMLLIElement | null = document.querySelector(
-			`[data-id="${broadcaster}"]`,
-		);
-		if (a) {
-			hydrateCard(broadcaster, a.dataset.username);
+	try {
+		// do initial load of broadcaster assets
+		broadcasterData = await getUserAssets(supabase, user_id);
+
+		// fill in intitial broadcaster info
+		if (broadcaster) {
+			const el: HTMLLIElement | null = document.querySelector(
+				`[data-id="${broadcaster}"]`,
+			);
+			if (el) {
+				hydrateCard(broadcaster, el.dataset.username);
+			}
 		}
+	} catch (error) {
+		console.error(error);
 	}
 
+	// form submission handler
 	form?.addEventListener("submit", async (e) => {
 		e.preventDefault();
-		if (!user || !imageUrlInput || !audioUrlInput) return;
-		console.log(broadcaster);
+		if (!user || !imageUrlInput || !audioUrlInput || !broadcaster) return;
 
-		const { error } = await supabase.from("assets").upsert(
-			{
+		try {
+
+			// update remote dataset
+			await updateAssets(supabase, {
 				user_id: user.id,
 				image_url: imageUrlInput.value,
 				audio_url: audioUrlInput.value,
 				twitch_id: user.user_metadata.provider_id,
 				broadcaster_id: broadcaster,
-			},
-			{ onConflict: "user_id,broadcaster_id" },
-		);
+			});
 
-		if (error) {
-			console.log(error);
-		} else {
-			const obj = {
+			// update local dataset
+			broadcasterData.set(broadcaster, {
 				audio: audioUrlInput.value,
 				img: imageUrlInput.value,
-			};
-			broadcasterData.set(broadcaster, obj);
+			});
+		} catch (error) {
+			console.error(error);
 		}
 	});
 
+	// broadcaster handlers
 	const listItems = document.getElementById("streamer-list");
 	if (listItems) {
 		listItems.querySelectorAll("li").forEach((li) => {
@@ -191,7 +187,11 @@ const { data: channels, error } = await supabase.functions.invoke(
 				const id = li.dataset.id;
 				const username = li.dataset.username;
 				if (!id || !username) return;
+
+				// ensure broadcaster state is updated
 				broadcaster = id;
+
+				// update config card
 				hydrateCard(id, username);
 			});
 		});

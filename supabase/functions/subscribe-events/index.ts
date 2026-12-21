@@ -47,7 +47,7 @@ function buildSubscription(broadcasterId: string, rewardId: string) {
 		version: "1",
 		condition: {
 			broadcaster_user_id: broadcasterId,
-      reward_id: rewardId
+			reward_id: rewardId,
 		},
 	};
 }
@@ -140,13 +140,16 @@ async function updateSubscriptionId(
 			"Error updating subscription for broadcaster table ",
 			error,
 		);
-    return false;
+		return false;
 		// should retunr a 500
 	}
-  return true;
+	return true;
 }
 
-async function deleteTwitchSubscription(appToken: string, subscriptionId: string) {
+async function deleteTwitchSubscription(
+	appToken: string,
+	subscriptionId: string,
+) {
 	if (!TWITCH_CLIENT_ID) {
 		return Response.json(
 			{
@@ -213,25 +216,27 @@ export default {
 				);
 			}
 			try {
-        const { rewardId } = await req.json();
-
-        console.log(rewardId);
+				const { reward_id } = await req.json();
 
 				const appToken = await getAppAccessToken();
 				const result = await createSubscription(
 					appToken,
-					buildSubscription(broadcasterUserId, rewardId),
+					buildSubscription(broadcasterUserId, reward_id),
 				);
-        const oldSubscriptionId = await getSubscriptionId(ctx);
+				const oldSubscriptionId = await getSubscriptionId(ctx);
 				const newSubscriptionId = result.body.data[0].id;
 
-        // update with new one
-        const updateResult = await updateSubscriptionId(ctx, userData.user.id, newSubscriptionId)
-        if (updateResult) {
-          if (oldSubscriptionId) {
-            deleteTwitchSubscription(appToken, oldSubscriptionId)
-          }
-        }
+				// update with new one
+				const updateResult = await updateSubscriptionId(
+					ctx,
+					userData.user.id,
+					newSubscriptionId,
+				);
+				if (updateResult) {
+					if (oldSubscriptionId) {
+						deleteTwitchSubscription(appToken, oldSubscriptionId);
+					}
+				}
 				return Response.json({
 					result,
 				});
