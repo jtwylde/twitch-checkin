@@ -1,0 +1,20 @@
+---
+const { username } = Astro.props;
+---
+
+<div>
+	<audio id="asset-audio" src="" />
+	<div id="alert-container">
+		<img class="preview-image m-auto" id="asset-image" alt="alert image" />
+		<div class="alert_text-container">
+			<div style="width: 100%;">
+				<p class="alert_text">
+					<span class="alert_text-accent alert_variable-username">
+						{username}
+					</span>{" "}
+					has checked in!
+				</p>
+			</div>
+		</div>
+	</div>
+</div>

@@ -1,7 +1,10 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-   themes: light --default, dark --prefersdark, autumn;
- }
+	themes:
+		light --default,
+		dark --prefersdark,
+		autumn;
+}
 @layer base {
 	* {
 		color: var(--color-ink-black-900);
@@ -70,9 +73,82 @@
 }
 
 .background-dots {
-  background-image: radial-gradient(
-    rgba(0, 0, 100, 0.20) 1px,
-    transparent 1px
-  );
-  background-size: 30px 30px;
+	background-image: radial-gradient(
+		rgba(0, 0, 100, 0.2) 1px,
+		transparent 1px
+	);
+	background-size: 30px 30px;
+}
+
+.background-grid {
+	background-color: transparent;
+	background-image: conic-gradient(
+		#393939 25%,
+		#171717 0 50%,
+		#393939 0 75%,
+		#171717 0
+	);
+	background-size: 20px 20px;
+}
+
+.preview-image {
+}
+
+#alert-container {
+	animation: fadeInOut 10s ease-in-out forwards;
+}
+
+.alert-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	animation: fadeInOut 10s ease-in-out forwards;
+}
+@keyframes fadeInOut {
+	0% {
+		opacity: 0;
+	}
+	10% {
+		opacity: 1;
+	}
+	90% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+.alert_text-container {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	flex-direction: column;
+	width: 100%;
+	position: relative;
+	z-index: 1;
+	max-height: 100%;
+	max-width: 100%;
+}
+
+.alert_text {
+	font-family: "Roboto", sans-serif;
+	font-size: 24px;
+	font-weight: 600;
+	color: #ffffff;
+	width: 100%;
+}
+
+.alert_secondary-text {
+	font-family: "Roboto", sans-serif;
+	font-size: 16px;
+	font-weight: normal;
+	color: #ffffff;
+	width: 100%;
+}
+
+.alert_text-accent {
+	color: #9146ff;
 }

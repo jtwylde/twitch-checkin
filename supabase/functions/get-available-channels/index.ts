@@ -93,7 +93,7 @@ export default {
 			const { data: broadcasterData, error: broadcasterError } =
 				await ctx.supabase
 					.from("broadcaster")
-					.select("twitch_id,username");
+					.select("twitch_id,username,avatar");
 
 			if (broadcasterError) {
 				return Response.json(

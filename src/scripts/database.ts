@@ -117,7 +117,7 @@ export const getUserAssets = async (
 ) => {
 	const map = new Map();
 	const { data, error } = await supabase
-		.from("assets")
+		.from("checkin_asset")
 		.select()
 		.eq("user_id", user_id);
 
@@ -142,7 +142,7 @@ export const updateAssets = async (
 		broadcaster_id: string;
 	},
 ) => {
-	const { error } = await supabase.from("assets").upsert(
+	const { error } = await supabase.from("checkin_asset").upsert(
 		config,
 		{ onConflict: "user_id,broadcaster_id" },
 	);

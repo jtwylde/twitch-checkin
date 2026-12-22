@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from "../lib/supabaseServer";
 import AuthenticatedLayout from "../layouts/AuthenticatedLayout.astro";
 import { extractUserData } from "../scripts/auth_helpers";
 import { getAvailableChannels } from "../scripts/database";
+import Preview from "../components/Preview.astro";
 
 export const prerender = false;
 
@@ -28,7 +29,14 @@ const { username, avatar } = extractUserData(user);
 let channels;
 
 try {
-	channels = await getAvailableChannels(supabase);
+	// channels = await getAvailableChannels(supabase);
+	channels = [
+		{
+			twitch_id: "123",
+			username: "jofbob",
+			avatar: "https://static-cdn.jtvnw.net/jtv_user_pictures/8784946a-c8a7-4f51-8b4a-47c6d0897164-profile_image-300x300.png",
+		},
+	];
 } catch (error) {
 	console.error(error);
 }
@@ -37,27 +45,40 @@ try {
 <div id="broadcaster-id" data-broadcaster-id={broadcaster} />
 
 <AuthenticatedLayout title="viewer configuration" {username} {avatar}>
-	<div class="grid grid-cols-5 gap-2 min-h-0">
+	<div class="grid grid-cols-10 gap-2 min-h-0 flex-1">
 		<ul
 			id="streamer-list"
-			class="list bg-base-100 rounded-box shadow-md col-span-1 h-full overflow-y-auto"
+			class="list bg-base-100 rounded-box shadow-md col-span-2 h-full overflow-y-auto"
 		>
 			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- followed streamers -
 			</li>
 			{channels && channels.length > 0 ? (
-				channels.map((c: { twitch_id: string; username: string }) => (
-					<li
-						data-id={c.twitch_id}
-						data-username={c.username}
-						class="group list-row flex justify-between items-center hover:bg-base-200 cursor-pointer rounded-none"
-					>
-						<h4 class="group-hover:text-base-content">
-							{c.username}
-						</h4>
-						<i class="group-hover:text-base-content fa-solid fa-chevron-right"></i>
-					</li>
-				))
+				channels.map(
+					(c: {
+						twitch_id: string;
+						username: string;
+						avatar: string;
+					}) => (
+						<li
+							data-id={c.twitch_id}
+							data-username={c.username}
+							class="group list-row flex justify-between items-center hover:bg-base-200 cursor-pointer rounded-none"
+						>
+							<div class="flex items-center gap-3">
+								<img
+									src={c.avatar}
+									class="rounded-full size-8 ring-2 ring-white"
+								/>
+
+								<h4 class="group-hover:text-base-content">
+									{c.username}
+								</h4>
+							</div>
+							<i class="group-hover:text-base-content fa-solid fa-chevron-right"></i>
+						</li>
+					),
+				)
 			) : (
 				<li class="group list-row flex justify-between items-center rounded-none disabled">
 					looks like no streamers you follow have registered with
@@ -65,28 +86,63 @@ try {
 				</li>
 			)}
 		</ul>
-		<!-- TODO put a preview here -->
-		<div class="card config-card col-span-4 bg-base-100 shadow-md rounded-s-none invisible h-min">
+
+		<div class="card config-card col-span-5 bg-base-100 shadow-md invisible h-full items-start">
 			<p class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- config for <span></span> -
 			</p>
-			<form id="form" class="flex flex-col gap-3 p-4">
-				<input
-					id="image-url"
-					class="input w-full"
-					type="text"
-					placeholder="Image URL"
-				/>
-				<input
-					id="audio-url"
-					class="input w-full"
-					type="text"
-					placeholder="Audio URL"
-				/>
-				<button type="submit" class="btn btn-primary">
-					Save
+			<div class="flex flex-row w-full">
+				<form id="form" class="flex flex-col gap-3 p-4 w-full">
+					<label class="text-xs" for="image-url">
+						[ image url ]
+					</label>
+					<input
+						id="image-url"
+						class="input w-full"
+						type="text"
+						placeholder="Image URL"
+					/>
+					<label class="text-xs" for="audio-url">
+						[ audio url ]
+					</label>
+					<input
+						id="audio-url"
+						class="input w-full"
+						type="text"
+						placeholder="Audio URL"
+					/>
+					<label class="text-xs" for="text">
+						[ text ]
+					</label>
+					<input
+						id="text"
+						class="input w-full"
+						type="text"
+						placeholder="{username} has checked in!"
+					/>
+					<p class="text-xs opacity-60">
+						use <b>{"{username}"}</b> as a template for your
+						username, it will automatically be coloured
+					</p>
+					<button type="submit" class="btn btn-primary">
+						Save
+					</button>
+				</form>
+			</div>
+		</div>
+		<div class="card preview-card col-span-3 bg-base-100 shadow-md h-min invisible">
+			<div class="flex justify-between">
+				<p class="p-4 pb-4 text-xs opacity-60 tracking-wide">
+					- preview -
+				</p>
+				<button id="preview-btn" class="group btn btn-soft btn-success">
+					<i class="group-hover:text-success-content fa-solid fa-play text-success"></i>
+					<span> </span>preview alert
 				</button>
-			</form>
+			</div>
+			<div class="w-full h-100 flex flex-col items-center justify-center background-grid rounded-b-xl">
+				<Preview username={username} />
+			</div>
 		</div>
 	</div>
 </AuthenticatedLayout>
@@ -95,6 +151,7 @@ try {
 	import { supabase } from "../lib/supabaseClient";
 	import { extractUserData } from "../scripts/auth_helpers";
 	import { getUserAssets, updateAssets } from "../scripts/database";
+	import { playAssets } from "../scripts/preview";
 
 	// state
 	let broadcaster: string;
@@ -113,6 +170,18 @@ try {
 		document.querySelector<HTMLInputElement>("#audio-url");
 	const configCard = document.querySelector(".config-card");
 	const configCardTitle = configCard?.querySelector("p>span");
+	const previewCard = document.querySelector(".preview-card");
+	const previewBtn = document.getElementById("preview-btn");
+	const imgElement = document.querySelector<HTMLImageElement>("#asset-image");
+	const audioElement =
+		document.querySelector<HTMLAudioElement>("#asset-audio");
+
+	previewBtn?.addEventListener("click", async (_) => {
+		const img = imageUrlInput?.value;
+		const audio = audioUrlInput?.value;
+
+		playAssets(img, audio);
+	});
 
 	const { data: userData } = await supabase.auth.getUser();
 	const user = userData.user!;
@@ -127,6 +196,8 @@ try {
 		if (obj) {
 			audioUrlInput!.value = obj.audio;
 			imageUrlInput!.value = obj.img;
+
+			setPreview(obj.img, obj.audio);
 		} else {
 			audioUrlInput!.value = "";
 			imageUrlInput!.value = "";
@@ -134,24 +205,16 @@ try {
 
 		configCard?.classList.remove("invisible");
 		configCardTitle!.textContent = username;
+
+		previewCard?.classList.remove("invisible");
 	};
 
-	try {
-		// do initial load of broadcaster assets
-		broadcasterData = await getUserAssets(supabase, user_id);
-
-		// fill in intitial broadcaster info
-		if (broadcaster) {
-			const el: HTMLLIElement | null = document.querySelector(
-				`[data-id="${broadcaster}"]`,
-			);
-			if (el) {
-				hydrateCard(broadcaster, el.dataset.username);
-			}
-		}
-	} catch (error) {
-		console.error(error);
-	}
+	const setPreview = (img?: string, audio?: string) => {
+		if (!imgElement || !audioElement) return;
+		console.log(img);
+		if (img) imgElement.src = img;
+		if (audio) audioElement.src = audio;
+	};
 
 	// form submission handler
 	form?.addEventListener("submit", async (e) => {
@@ -159,7 +222,6 @@ try {
 		if (!user || !imageUrlInput || !audioUrlInput || !broadcaster) return;
 
 		try {
-
 			// update remote dataset
 			await updateAssets(supabase, {
 				user_id: user.id,
@@ -195,5 +257,41 @@ try {
 				hydrateCard(id, username);
 			});
 		});
+	}
+
+	imageUrlInput?.addEventListener("change", async (e) => {
+		e.preventDefault();
+		setPreview(imageUrlInput.value, undefined);
+	});
+	audioUrlInput?.addEventListener("change", async (e) => {
+		e.preventDefault();
+		setPreview(undefined, audioUrlInput.value);
+	});
+
+	try {
+		// do initial load of broadcaster assets
+		broadcasterData = await getUserAssets(supabase, user_id);
+		broadcasterData = new Map();
+		broadcasterData.set("123", {
+			img: "https://media.tenor.com/w6Nn4u4Tk-gAAAAM/bidoof.gif",
+			audio: "https://file-examples.com/storage/fe91ce5cf96b2a5e49c5386/2017/11/file_example_MP3_700KB.mp3",
+		});
+
+		setPreview(
+			broadcasterData.get("123").img,
+			broadcasterData.get("123").audio,
+		);
+
+		// fill in intitial broadcaster info
+		if (broadcaster) {
+			const el: HTMLLIElement | null = document.querySelector(
+				`[data-id="${broadcaster}"]`,
+			);
+			if (el) {
+				hydrateCard(broadcaster, el.dataset.username);
+			}
+		}
+	} catch (error) {
+		console.error(error);
 	}
 </script>

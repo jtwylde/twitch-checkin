@@ -1,7 +1,10 @@
 ---
+import Preview from "../../components/Preview.astro";
+
 export const prerender = false;
 
 const { broadcaster } = Astro.params;
+// TODO get username
 ---
 
 <!doctype html>
@@ -14,20 +17,20 @@ const { broadcaster } = Astro.params;
 		<title>twitch check in — source</title>
 	</head>
 	<body>
-		<img id="asset-image" alt="" />
-		<audio id="asset-audio" src="" />
+		<Preview />
 	</body>
 </html>
 
 <script>
 	import { supabase } from "../../lib/supabaseClient";
+import { playAssets } from "../../scripts/preview";
 
 	const DISPLAY_DURATION_MS = 10000; // TODO, load this from user?
 
 	const img = document.querySelector<HTMLImageElement>("#asset-image");
 	const audio = document.querySelector<HTMLAudioElement>("#asset-audio");
 
-	const playAssets = async (twitchId: string, broadcasterId: string) => {
+	const play = async (twitchId: string, broadcasterId: string) => {
 		const { data } = await supabase
 			.from("assets")
 			.select("image_url,audio_url")
@@ -38,36 +41,7 @@ const { broadcaster } = Astro.params;
 			// TODO play default
 			console.log(`playing default, no user for ${twitchId}`);
 		}
-
-		if (data?.image_url && img) {
-			img.src = data.image_url;
-
-			// restart animation
-			img.style.animation = "none";
-			img.offsetHeight;
-			img.style.animation = "";
-		}
-
-		if (data?.audio_url && audio) {
-			audio.src = data.audio_url;
-
-			// play sound
-			audio.volume = 0.5; // TODO can load this from user data
-			audio.currentTime = 0;
-			audio.play().catch((error) => {
-				console.log("Audio playback failed:", error);
-			});
-		}
-
-		// fully process the image/audio
-		await new Promise((resolve) =>
-			setTimeout(resolve, DISPLAY_DURATION_MS),
-		);
-
-		if (audio) {
-			audio.pause();
-			audio.currentTime = 0;
-		}
+		playAssets(data?.image_url, data?.audio_url, DISPLAY_DURATION_MS)
 	};
 
 	type QueuedRedemption = { twitchId: string; broadcasterId: string };
@@ -81,7 +55,7 @@ const { broadcaster } = Astro.params;
 
 		while (queue.length > 0) {
 			const next = queue.shift()!;
-			await playAssets(next.twitchId, next.broadcasterId);
+			await play(next.twitchId, next.broadcasterId);
 		}
 
 		processing = false;
