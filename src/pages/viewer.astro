@@ -29,14 +29,14 @@ const { username, avatar } = extractUserData(user);
 let channels;
 
 try {
-	// channels = await getAvailableChannels(supabase);
-	channels = [
-		{
-			twitch_id: "123",
-			username: "jofbob",
-			avatar: "https://static-cdn.jtvnw.net/jtv_user_pictures/8784946a-c8a7-4f51-8b4a-47c6d0897164-profile_image-300x300.png",
-		},
-	];
+	channels = await getAvailableChannels(supabase);
+	// channels = [
+	// 	{
+	// 		twitch_id: "123",
+	// 		username: "jofbob",
+	// 		avatar: "https://static-cdn.jtvnw.net/jtv_user_pictures/8784946a-c8a7-4f51-8b4a-47c6d0897164-profile_image-300x300.png",
+	// 	},
+	// ];
 } catch (error) {
 	console.error(error);
 }
@@ -271,16 +271,15 @@ try {
 	try {
 		// do initial load of broadcaster assets
 		broadcasterData = await getUserAssets(supabase, user_id);
-		broadcasterData = new Map();
-		broadcasterData.set("123", {
-			img: "https://media.tenor.com/w6Nn4u4Tk-gAAAAM/bidoof.gif",
-			audio: "https://file-examples.com/storage/fe91ce5cf96b2a5e49c5386/2017/11/file_example_MP3_700KB.mp3",
-		});
+		// broadcasterData.set("123", {
+		// 	img: "https://media.tenor.com/w6Nn4u4Tk-gAAAAM/bidoof.gif",
+		// 	audio: "https://file-examples.com/storage/fe91ce5cf96b2a5e49c5386/2017/11/file_example_MP3_700KB.mp3",
+		// });
 
-		setPreview(
-			broadcasterData.get("123").img,
-			broadcasterData.get("123").audio,
-		);
+		// setPreview(
+		// 	broadcasterData.get("123").img,
+		// 	broadcasterData.get("123").audio,
+		// );
 
 		// fill in intitial broadcaster info
 		if (broadcaster) {
