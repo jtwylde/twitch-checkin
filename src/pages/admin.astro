@@ -8,6 +8,7 @@ import {
 	getTwitchRewards,
 	setIsBroadcaster,
 } from "../scripts/database";
+import Preview from "../components/Preview.astro";
 
 export const prerender = false;
 
@@ -36,6 +37,7 @@ try {
 
 	// get users
 	broadcasterUsers = await getBroadcasterUsers(supabaseAdmin, twitch_id);
+	console.log(broadcasterUsers)
 
 	// get twitch rewards
 	try {
@@ -64,6 +66,8 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 						<li
 							data-id={user.twitch_id}
 							data-username={user.checkin_user.username}
+							data-audio={user.audio_url}
+							data-image={user.image_url}
 							class="user-list-item group list-row flex items-center justify-between hover:bg-base-200 cursor-pointer rounded-none"
 						>
 							<div class="flex items-center gap-3">
@@ -87,7 +91,21 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 					);
 				})}
 		</ul>
-		<ul class="list bg-base-100 rounded-box shadow-md col-span-4 h-full overflow-y-auto">
+		<div class="card preview-card col-span-3 bg-base-100 shadow-md h-min">
+			<div class="flex justify-between">
+				<p class="p-4 pb-4 text-xs opacity-60 tracking-wide">
+					- preview -
+				</p>
+				<button id="preview-btn" class="group btn btn-soft btn-success">
+					<i class="group-hover:text-success-content fa-solid fa-play text-success"></i>
+					<span> </span>preview alert
+				</button>
+			</div>
+			<div class="w-full h-100 flex flex-col items-center justify-center background-grid rounded-b-xl">
+				<Preview />
+			</div>
+		</div>
+		<ul class="list bg-base-100 rounded-box shadow-md col-span-4 h-full overflow-y-auto invisible">
 			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- first-time setup -
 			</li>
@@ -189,7 +207,10 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 							Click below to close the first-time setup menu. The
 							options here can be viewed/edited at anytime.
 						</p>
-						<button id="complete-onboarding-btn" class="btn btn-success text-success-content">
+						<button
+							id="complete-onboarding-btn"
+							class="btn btn-success text-success-content"
+						>
 							all done
 						</button>
 					</div>
@@ -202,7 +223,13 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 <script>
 	import { supabase } from "../lib/supabaseClient";
 	import { extractUserData } from "../scripts/auth_helpers";
-	import { approveAssets, subscribeToWebhook, updateRewardId } from "../scripts/database";
+	import {
+		approveAssets,
+		subscribeToWebhook,
+		updateRewardId,
+	} from "../scripts/database";
+	import { setAssets } from "../scripts/preview";
+	const previewCard = document.querySelector(".preview-card");
 
 	const { data: sessionData } = await supabase.auth.getSession();
 	const twitchUserToken = sessionData.session?.provider_token;
@@ -211,7 +238,7 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 	if (!userData.user) {
 		window.location.href = "/login";
 	}
-	const { user_id } = extractUserData(userData.user!)
+	const { user_id } = extractUserData(userData.user!);
 
 	// add handlers for subscribing to webhooks
 	if (twitchUserToken) {
@@ -220,10 +247,10 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 			const reward_id = event.target?.value;
 
 			try {
-				await updateRewardId(supabase, reward_id, user_id)
+				await updateRewardId(supabase, reward_id, user_id);
 				await subscribeToWebhook(supabase, reward_id);
 			} catch (error) {
-				console.error(error)
+				console.error(error);
 			}
 		});
 	}
@@ -237,13 +264,20 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 				try {
 					// try to approve the assets
 					if (!userId) throw "couldn't get user id";
-					approveAssets(supabase, userId);
+					const img = item.dataset.image;
+					const audio = item.dataset.audio;
+					const username = item.dataset.username;
+
+					setAssets(img, audio);
+					previewCard?.classList.remove("invisible");
+
+					// approveAssets(supabase, userId);
 
 					// update users tick
-					item.querySelector("i")?.classList.replace(
-						"fa-clock",
-						"fa-check",
-					);
+					// item.querySelector("i")?.classList.replace(
+					// 	"fa-clock",
+					// 	"fa-check",
+					// );
 				} catch (error) {
 					console.error(error);
 				}

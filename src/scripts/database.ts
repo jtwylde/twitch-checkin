@@ -19,7 +19,7 @@ export const getBroadcasterUsers = async (
 	const { data, error } = await supabase
 		.from("checkin_asset")
 		.select(
-			`user_id, twitch_id, broadcaster_twitch_id, approval, checkin_user!fk_user_id (username, avatar)`,
+			`user_id, twitch_id, image_url, audio_url, broadcaster_twitch_id, approval, checkin_user!fk_user_id (username, avatar)`,
 		)
 		.eq("broadcaster_twitch_id", twitch_id)
 		.overrideTypes<
