@@ -37,7 +37,6 @@ try {
 
 	// get users
 	broadcasterUsers = await getBroadcasterUsers(supabaseAdmin, twitch_id);
-	console.log(broadcasterUsers)
 
 	// get twitch rewards
 	try {
@@ -55,8 +54,8 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 ---
 
 <AuthenticatedLayout title="streamer configuration" {username} {avatar}>
-	<div class="grid grid-cols-5 gap-2 flex-1 min-h-0">
-		<ul class="list bg-base-100 rounded-box shadow-md col-span-1 h-full overflow-y-auto">
+	<div class="grid grid-cols-10 gap-2 flex-1 min-h-0">
+		<ul class="list bg-base-100 rounded-box shadow-md col-span-2 h-full overflow-y-auto">
 			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- user management -
 			</li>
@@ -80,12 +79,13 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 									{user.checkin_user.username}
 								</h4>
 							</div>
-							<div>
+							<div class="flex gap-3">
 								{user.approval ? (
 									<i class="fa-regular fa-check"></i>
 								) : (
 									<i class="fa-regular fa-clock"></i>
 								)}
+								<i class="group-hover:text-base-content fa-solid fa-chevron-right"></i>
 							</div>
 						</li>
 					);
@@ -105,7 +105,22 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 				<Preview />
 			</div>
 		</div>
-		<ul class="list bg-base-100 rounded-box shadow-md col-span-4 h-full overflow-y-auto invisible">
+		<div class="card col-span-5 bg-base-100 shadow-md h-min">
+			<p class="p-4 pb-4 text-xs opacity-60 tracking-wide">
+				- settings -
+			</p>
+			<p>alert duration</p>
+			<p>default alerts configured here</p>
+			<div class="flex gap-3 justify-around">
+						<code class="text-xs bg-base-200 text-base-content py-2 rounded-xl ps-2">
+							{sourceLink}
+						</code>
+						<code class="text-xs bg-base-200 text-base-content py-2 rounded-xl ps-2">
+							{signupLink}
+						</code>
+			</div>
+		</div>
+		<ul class="list bg-base-100 rounded-box shadow-md col-span-8 h-full overflow-y-auto invisible">
 			<li class="p-4 pb-2 text-xs opacity-60 tracking-wide">
 				- first-time setup -
 			</li>
@@ -228,8 +243,9 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 		subscribeToWebhook,
 		updateRewardId,
 	} from "../scripts/database";
-	import { setAssets } from "../scripts/preview";
+	import { playAssets, setAssets } from "../scripts/preview";
 	const previewCard = document.querySelector(".preview-card");
+	const previewBtn = document.getElementById("preview-btn");
 
 	const { data: sessionData } = await supabase.auth.getSession();
 	const twitchUserToken = sessionData.session?.provider_token;
@@ -255,6 +271,9 @@ const sourceLink = `${Astro.url.origin}/${twitch_id}/source`;
 		});
 	}
 
+	previewBtn?.addEventListener("click", async (_) => {
+		playAssets();
+	});
 	// add handlers for approving assets
 	document
 		.querySelectorAll<HTMLElement>(".user-list-item")

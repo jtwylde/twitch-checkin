@@ -27,9 +27,12 @@ export const playAssets = async (
 		"asset-audio",
 	) as HTMLAudioElement;
 
-	if (imgElement && alertContainer && img) {
+	const imageToPlay = img ?? imgElement?.src;
+	const audioToPlay = img ?? audioElement?.src;
+
+	if (imgElement && alertContainer && imageToPlay) {
 		imgElement.src = "";
-		imgElement.src = img;
+		imgElement.src = imageToPlay;
 
 		// restart animation on container
 
@@ -38,8 +41,8 @@ export const playAssets = async (
 		alertContainer.style.animation = "";
 	}
 
-	if (audioElement && audio) {
-		audioElement.src = audio;
+	if (audioElement && audioToPlay) {
+		audioElement.src = audioToPlay;
 
 		// play sound
 		audioElement.volume = 0.5; // TODO can load this from user data
@@ -51,7 +54,7 @@ export const playAssets = async (
 		// fully process the image/audio
 		await new Promise((resolve) => setTimeout(resolve, timeout));
 
-		if (audio) {
+		if (audioToPlay) {
 			audioElement.pause();
 			audioElement.currentTime = 0;
 		}
